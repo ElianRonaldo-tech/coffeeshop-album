@@ -23,7 +23,7 @@ export function ShopMap({ selected, onSelect, visitedShopIds }: {
     Promise.resolve().then(() => {
       if (cancelled || !box.current) return;
       const m = new ml.Map({
-        container: box.current, style: STYLE, center: [4.893, 52.369], zoom: 13.2,
+        container: box.current, style: STYLE, center: [4.893, 52.369], zoom: 12.4,
         attributionControl: { compact: true },
       });
       map.current = m;
@@ -47,10 +47,12 @@ export function ShopMap({ selected, onSelect, visitedShopIds }: {
       const dot = el.firstElementChild as HTMLSpanElement;
       const visited = visitedShopIds.has(id);
       const sel = selected === id;
-      const c = visited ? "#b25bd6" : "#7b5cfa";
-      dot.style.width = dot.style.height = sel ? "18px" : "12px";
+      const s = shops.find((x) => x.id === id)!;
+      const c = visited ? "#b25bd6" : s.range === "gold" ? "#c9a24a" : s.status === "check" ? "#a89cb8" : "#7b5cfa";
+      dot.style.width = dot.style.height = sel ? "16px" : "10px";
       dot.style.background = c;
-      dot.style.boxShadow = `0 0 0 ${sel ? 5 : 3}px ${c}33, 0 0 ${sel ? 22 : 12}px ${c}`;
+      dot.style.boxShadow = `0 0 0 ${sel ? 5 : 2}px ${c}33${sel ? `, 0 0 18px ${c}` : ""}`;
+      dot.style.border = "1.5px solid #fffaf2";
       el.style.zIndex = sel ? "2" : "1";
     });
   }

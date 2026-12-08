@@ -15,6 +15,7 @@ const ShopMap = dynamic(() => import("@/components/ShopMap").then((m) => m.ShopM
 export function Explore() {
   const { t, tastings } = useApp();
   const [q, setQ] = useState("");
+  const [goldOnly, setGoldOnly] = useState(false);
   const [sel, setSel] = useState<Shop | null>(null);
 
   const ownedByShop = useMemo(() => {
@@ -26,9 +27,9 @@ export function Explore() {
 
   const list = useMemo(() => {
     const n = q.trim().toLowerCase();
-    return shops.filter((s) => !n || s.name.toLowerCase().includes(n) || (s.district ?? "").toLowerCase().includes(n))
+    return shops.filter((s) => !goldOnly || s.range === "gold").filter((s) => !n || s.name.toLowerCase().includes(n) || (s.district ?? "").toLowerCase().includes(n))
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [q]);
+  }, [q, goldOnly]);
 
   return (
     <div>
@@ -56,15 +57,20 @@ export function Explore() {
         <label className="sr-only" htmlFor="shop-search">{t.searchShops}</label>
         <input id="shop-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.searchShops}
           className="min-h-12 rounded-2xl border border-line-2 bg-panel px-4 text-ink placeholder:text-dim focus:border-leaf focus:outline-none" />
+        <div className="flex gap-2">
+          <button onClick={() => setGoldOnly(!goldOnly)} aria-pressed={goldOnly}
+            className={`min-h-10 rounded-full px-4 text-sm ${goldOnly ? "bg-gold font-semibold text-ink" : "border border-gold text-gold-ink"}`}>★ {t.goldShopsOnly}</button>
+          <span className="self-center text-xs text-mute">{list.length} shops</span>
+        </div>
         <ul className="flex flex-col gap-2">
           {list.map((s) => {
             const own = ownedByShop.get(s.id) ?? 0;
             return (
               <li key={s.id}>
                 <Link href={`/shop/${s.slug}`} className="flex items-center gap-3 rounded-2xl border border-line bg-night-2 p-3 active:bg-panel">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: own ? "#b25bd6" : "#7b5cfa", boxShadow: `0 0 10px ${own ? "#b25bd6" : "#7b5cfa"}` }} />
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: own ? "#b25bd6" : s.range === "gold" ? "#c9a24a" : "#7b5cfa" }} />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate font-semibold">{s.name}</div>
+                    <div className="flex items-center gap-1.5 truncate font-semibold">{s.name}{s.range === "gold" && <span className="text-xs text-gold" aria-label={t.shopGold}>★</span>}</div>
                     <div className="truncate text-xs text-mute">{shortDistrict(s.district)}</div>
                   </div>
                   <span className="font-mono text-xs text-mute">{own} / {s.productCount}</span>

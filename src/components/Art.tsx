@@ -1,4 +1,6 @@
+"use client";
 /* eslint-disable @next/next/no-img-element */
+import { useState } from "react";
 import type { Shop, Tier } from "@/lib/data";
 
 const strokes: Record<Tier, [string, string]> = {
@@ -36,10 +38,11 @@ const stampColor: Record<Tier, string> = { common: "#685d7c", rare: "#6243e0", l
 /** Logo réel du shop s'il existe, sinon un tampon avec son nom. */
 export function ShopLogo({ shop, tier = "rare", size = 54 }: { shop: Shop; tier?: Tier; size?: number }) {
   const color = stampColor[tier];
-  if (shop.logo) {
+  const [broken, setBroken] = useState(false);
+  if (shop.logo && !broken) {
     return (
       <div className="-rotate-6 overflow-hidden rounded-full bg-white p-1" style={{ width: size, height: size, border: `1.5px dashed ${color}` }}>
-        <img src={shop.logo} alt={`Logo ${shop.name}`} className="h-full w-full rounded-full object-contain" loading="lazy" />
+        <img src={shop.logo} alt={`Logo ${shop.name}`} className="h-full w-full rounded-full object-contain" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
       </div>
     );
   }

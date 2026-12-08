@@ -35,11 +35,15 @@ export function ShopView({ shopId }: { shopId: string }) {
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-3xl font-bold leading-tight">{shop.name}</h1>
           <p className="text-sm text-mute">{shortDistrict(shop.district)}</p>
+          {shop.formerName && <p className="text-xs text-mute">{fmt(t.formerly, { name: shop.formerName })}</p>}
+          {shop.range === "gold" && <span className="mr-1.5 mt-2 inline-block rounded-full bg-gold px-2.5 py-1 text-[11px] font-semibold text-ink">★ {t.shopGold}</span>}
           <span className={`mt-2 inline-block rounded-full border px-2.5 py-1 text-[11px] ${shop.reliability === "A" ? "border-leaf/50 text-leaf-soft" : "border-line-2 text-mute"}`}>{rel}</span>
           {shop.menuDate && shop.reliability !== "D" && <p className="mt-1 text-[11px] text-mute">{fmt(t.menuFrom, { date: shop.menuDate })}</p>}
         </div>
       </header>
 
+      {shop.range === "gold" && shop.medianWeed && <p className="-mt-2 text-xs text-gold-ink">{fmt(t.shopGoldHint, { p: shop.medianWeed })}</p>}
+      {shop.status === "check" && <p className="rounded-2xl border border-dashed border-neon/50 p-3 text-sm text-neon-soft">{t.statusCheck}</p>}
       <dl className="grid grid-cols-1 gap-2 rounded-2xl border border-line bg-night-2 p-4 text-sm">
         {shop.address && (<div className="flex gap-3"><dt className="w-24 shrink-0 text-mute">{t.address}</dt><dd>
           <a className="text-leaf-soft underline-offset-2 hover:underline" target="_blank" rel="noreferrer"

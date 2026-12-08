@@ -6,6 +6,12 @@ export const LANGS: { code: Lang; label: string }[] = [
 ];
 
 const en = {
+  cat_cbd: "CBD",
+  shopGold: "Gold shop",
+  shopGoldHint: "Premium shop: weed around {p} €/g on average.",
+  statusCheck: "No recent menu: this shop may have changed. To be checked.",
+  formerly: "Formerly {name}",
+  goldShopsOnly: "Gold shops",
   editProfile: "Edit my profile",
   createProfile: "Create your explorer",
   welcomeProfile: "Welcome! Build your avatar and tell the others who you are.",
@@ -132,6 +138,12 @@ const en = {
 export type Dict = typeof en;
 
 const fr: Dict = {
+  cat_cbd: "CBD",
+  shopGold: "Shop Gold",
+  shopGoldHint: "Shop haut de gamme : herbe autour de {p} €/g en moyenne.",
+  statusCheck: "Pas de menu récent : ce shop a peut-être changé. À vérifier.",
+  formerly: "Anciennement {name}",
+  goldShopsOnly: "Shops Gold",
   editProfile: "Modifier mon profil",
   createProfile: "Crée ton explorateur",
   welcomeProfile: "Bienvenue ! Crée ton avatar et dis aux autres qui tu es.",
@@ -257,6 +269,12 @@ const fr: Dict = {
 };
 
 const nl: Dict = {
+  cat_cbd: "CBD",
+  shopGold: "Gold shop",
+  shopGoldHint: "Premium shop: wiet rond {p} €/g gemiddeld.",
+  statusCheck: "Geen recent menu: deze shop is misschien veranderd. Nog te checken.",
+  formerly: "Voorheen {name}",
+  goldShopsOnly: "Gold shops",
   editProfile: "Profiel bewerken",
   createProfile: "Maak je ontdekker",
   welcomeProfile: "Welkom! Maak je avatar en vertel wie je bent.",
