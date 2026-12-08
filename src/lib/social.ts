@@ -13,7 +13,7 @@ export type ProfileMeal = { id: string; place_id: string; meal_photo: string | n
 export type Comment = { id: string; user_id: string; pseudo: string; avatar: unknown; photo: string | null; body: string; created_at: string };
 export type Person = { pseudo: string; avatar: unknown; photo: string | null; is_private?: boolean };
 
-export const avatarUrl = (path: string | null | undefined) => (path && supabase ? supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl : null);
+export const avatarUrl = (path: string | null | undefined) => (path?.startsWith("https://") ? path : path && supabase ? supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl : null);
 
 export async function loadFeed(before?: string) {
   if (!supabase) return [];
@@ -66,4 +66,16 @@ export async function unreadCount() {
   if (!supabase) return 0;
   const { data } = await supabase.rpc("unread_count");
   return typeof data === "number" ? data : 0;
+}
+
+/** Envoie une photo de profil (galerie ou appareil photo), réduite à 512 px, et l'enregistre sur le profil. */
+export async function uploadProfilePhoto(uid: string, file: File, save = true) {
+  if (!supabase) return null;
+  const { shrinkImage } = await import("./image");
+  const blob = await shrinkImage(file, 512, 0.85);
+  const path = `${uid}/${Date.now()}.jpg`;
+  const up = await supabase.storage.from("avatars").upload(path, blob, { contentType: "image/jpeg" });
+  if (up.error) return null;
+  if (save) await supabase.from("profiles").update({ photo_path: path, updated_at: new Date().toISOString() }).eq("id", uid);
+  return path;
 }

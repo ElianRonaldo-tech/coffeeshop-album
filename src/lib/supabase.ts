@@ -13,7 +13,7 @@ export type DishReview = {
   pseudo: string | null; avatar: unknown; eaten_at: string;
 };
 export type PlaceReview = DishReview & { ambiance: number | null; service: number | null; items: { dish_id: string; rating: number | null }[] };
-export const photoUrl = (path: string | null) => (path && supabase ? supabase.storage.from("meal-photos").getPublicUrl(path).data.publicUrl : null);
+export const photoUrl = (path: string | null) => (path?.startsWith("https://") ? path : path && supabase ? supabase.storage.from("meal-photos").getPublicUrl(path).data.publicUrl : null);
 export type Profile = {
   id: string; pseudo: string; avatar: unknown; bio: string | null; home_city: string | null; country: string | null;
   album_public: boolean; created_at: string; is_private?: boolean; photo_path?: string | null;

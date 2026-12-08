@@ -10,7 +10,7 @@ import { Sheet } from "./Sheet";
 import { Comments } from "./Comments";
 import { DishTile } from "./DishTile";
 import { supabase, photoUrl, type Profile } from "@/lib/supabase";
-import { follow, type ProfileMeal, type ProfileSummary, type Person } from "@/lib/social";
+import { follow, uploadProfilePhoto, type ProfileMeal, type ProfileSummary, type Person } from "@/lib/social";
 import { dishById, usePlaces, type Dish } from "@/lib/data";
 import { earned } from "@/lib/trophies";
 import { fmt } from "@/lib/i18n";
@@ -19,7 +19,7 @@ type AlbumRow = { product_id: string; taste: number | null };
 
 /** Profil façon Instagram : en-tête, meilleurs plats notés, trophées, puis la grille des photos. */
 export function ProfileView({ pseudo }: { pseudo: string }) {
-  const { t, session, profile: me, dishesVersion } = useApp();
+  const { t, session, profile: me, dishesVersion, refreshProfile } = useApp();
   const places = usePlaces();
   const own = !!me && me.pseudo.toLowerCase() === pseudo.toLowerCase();
   const [p, setP] = useState<Profile | null | undefined>(undefined);
@@ -29,6 +29,7 @@ export function ProfileView({ pseudo }: { pseudo: string }) {
   const [requests, setRequests] = useState<(Person & { follower_id: string })[]>([]);
   const [open, setOpen] = useState<ProfileMeal | null>(null);
   const [reload, setReload] = useState(0);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (!supabase || !pseudo) { setP(null); return; } // eslint-disable-line react-hooks/set-state-in-effect
@@ -71,7 +72,18 @@ export function ProfileView({ pseudo }: { pseudo: string }) {
       </header>
 
       <section className="flex items-center gap-5 px-4">
-        <UserPic photo={p.photo_path} avatar={p.avatar} size={84} name={p.pseudo} />
+        {own && session ? (
+          <label aria-label={t.tapToChangePhoto} className="relative shrink-0 cursor-pointer active:scale-95">
+            <input type="file" accept="image/*" className="sr-only" onChange={async (e) => {
+              const f = e.target.files?.[0]; if (!f) return;
+              setUploading(true);
+              if (await uploadProfilePhoto(session.user.id, f)) { await refreshProfile(); setReload((n) => n + 1); }
+              setUploading(false);
+            }} />
+            <span className={uploading ? "opacity-50" : ""}><UserPic photo={p.photo_path} avatar={p.avatar} size={84} name={p.pseudo} /></span>
+            <span className="absolute -bottom-0.5 -right-0.5 grid h-7 w-7 place-items-center rounded-full bg-leaf-soft text-lg font-bold leading-none text-night ring-2 ring-night" aria-hidden="true">+</span>
+          </label>
+        ) : <UserPic photo={p.photo_path} avatar={p.avatar} size={84} name={p.pseudo} />}
         <dl className="grid flex-1 grid-cols-3 text-center">
           {[[sum?.meals ?? 0, t.mealsShort], [sum?.followers ?? 0, t.followers], [sum?.following ?? 0, t.following]].map(([n, l]) => (
             <div key={String(l)}><dd className="font-display text-xl font-bold">{n}</dd><dt className="text-xs text-mute">{l}</dt></div>

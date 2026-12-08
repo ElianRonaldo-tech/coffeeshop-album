@@ -1,4 +1,5 @@
 "use client";
+import { uploadProfilePhoto } from "@/lib/social";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "@/components/Providers";
@@ -7,7 +8,6 @@ import { AvatarEditor } from "@/components/avatar/AvatarEditor";
 import { normalizeAvatar, randomAvatar, type AvatarConfig } from "@/components/avatar/options";
 import { BackLink } from "@/components/BackLink";
 import { UserPic } from "@/components/UserPic";
-import { shrinkImage } from "@/lib/image";
 import { LANGS } from "@/lib/i18n";
 import Link from "next/link";
 
@@ -40,10 +40,8 @@ export function EditProfile() {
     if (!f || !supabase || !session) return;
     setUploading(true);
     try {
-      const blob = await shrinkImage(f, 512, 0.85);
-      const path = `${session.user.id}/${Date.now()}.jpg`;
-      const up = await supabase.storage.from("avatars").upload(path, blob, { contentType: "image/jpeg" });
-      if (up.error) throw up.error;
+      const path = await uploadProfilePhoto(session.user.id, f, false);
+      if (!path) throw new Error("upload");
       setPhotoPath(path);
     } catch { setMsg(t.photoError); } finally { setUploading(false); }
   }

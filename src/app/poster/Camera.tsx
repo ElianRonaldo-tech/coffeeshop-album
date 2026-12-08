@@ -60,7 +60,13 @@ export function Camera({ onShot, onClose }: { onShot: (b: Blob) => void; onClose
         )}
         {flash && <div className="absolute inset-0 bg-white" />}
       </div>
-      <div className="flex flex-1 items-center justify-center pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <div className="relative flex flex-1 items-center justify-center pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        {/* Galerie : choisir une photo déjà prise */}
+        <label aria-label={t.fromGallery} className="absolute left-8 grid h-12 w-12 cursor-pointer place-items-center rounded-xl bg-white/15 ring-1 ring-white/40 active:scale-95">
+          <input type="file" accept="image/*" className="sr-only"
+            onChange={async (e) => { const f = e.target.files?.[0]; if (f) onShot(await shrinkImage(f, 1440)); }} />
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" /><circle cx="9" cy="10" r="1.8" /><path d="M3.5 18l5.5-5 4 3.5 3-2.5 4.5 4" /></svg>
+        </label>
         {!failed && (
           <button onClick={shoot} aria-label={t.takePhoto} className="h-20 w-20 rounded-full border-4 border-white p-1.5 active:scale-95">
             <span className="block h-full w-full rounded-full bg-white" />
