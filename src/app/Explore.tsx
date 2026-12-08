@@ -1,5 +1,6 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePlaces, dishById, dishesForPlace, distanceKm, placeArea, type Place, type PlaceCat } from "@/lib/data";
@@ -27,6 +28,8 @@ export function Explore() {
   const [q, setQ] = useState("");
   const [f, setF] = useState<Filter>("fast_food");
   const [selId, setSelId] = useState<string | null>(null);
+  const router = useRouter();
+  useEffect(() => { if (!localStorage.getItem("welcome-seen")) router.replace("/bienvenue"); }, [router]);
 
   const visited = useMemo(() => {
     const s = new Set<string>();

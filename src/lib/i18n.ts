@@ -6,6 +6,7 @@ export const LANGS: { code: Lang; label: string }[] = [
 ];
 
 const fr = {
+  replayWelcome: "Revoir la présentation",
   pendingDish: "Plat ajouté par un membre, en attente de vérification.", sourceUser: "Ajouté par un membre",
   communityRating: "Note des membres", noRatingYet: "Pas encore noté", nRatings: "{n} notes",
   ateAgain: "J'en ai encore mangé (déjà {n} fois)", iAteThis: "J'ai mangé ce plat",
@@ -134,6 +135,7 @@ const fr = {
 export type Dict = typeof fr;
 
 const en: Dict = {
+  replayWelcome: "Replay the intro",
   pendingDish: "Dish added by a member, waiting to be checked.", sourceUser: "Added by a member",
   communityRating: "Members' rating", noRatingYet: "Not rated yet", nRatings: "{n} ratings",
   ateAgain: "I ate it again (already {n} times)", iAteThis: "I ate this dish",
@@ -261,6 +263,7 @@ const en: Dict = {
 };
 
 const nl: Dict = {
+  replayWelcome: "Intro opnieuw bekijken",
   pendingDish: "Gerecht toegevoegd door een lid, wacht op controle.", sourceUser: "Toegevoegd door een lid",
   communityRating: "Score van leden", noRatingYet: "Nog geen score", nRatings: "{n} scores",
   ateAgain: "Opnieuw gegeten (al {n} keer)", iAteThis: "Ik heb dit gegeten",

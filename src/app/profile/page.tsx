@@ -61,6 +61,7 @@ export default function ProfilePage() {
       {session && supabase && (
         <button onClick={() => supabase!.auth.signOut()} className="min-h-11 rounded-full border border-line-2 text-mute">{t.logout}</button>
       )}
+      <Link href="/bienvenue" className="text-center text-sm text-leaf-soft">{t.replayWelcome}</Link>
       <p className="pt-6 text-center font-mono text-[11px] tracking-widest text-dim">{APP_NAME.toUpperCase()} · {t.prototype}</p>
     </div>
   );

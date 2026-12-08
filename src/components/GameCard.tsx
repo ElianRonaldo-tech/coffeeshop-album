@@ -16,7 +16,15 @@ export function BigCard({ d, place }: { d: Dish; place: Place | null }) {
   const mine = tastings.get(d.id);
   const tier = tierOf(d);
   return (
-    <div className={`card-${tier} mx-auto flex w-full max-w-[320px] flex-col gap-3 rounded-[22px] p-4`}>
+    <div className={`card-${tier} card-tilt mx-auto flex w-full max-w-[320px] flex-col gap-3 rounded-[22px] p-4`}
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        const st = e.currentTarget.style;
+        st.setProperty("--ry", `${(x - 0.5) * 14}deg`); st.setProperty("--rx", `${(0.5 - y) * 14}deg`);
+        st.setProperty("--gx", `${x * 100}%`); st.setProperty("--gy", `${y * 100}%`); st.setProperty("--glare", tier === "common" ? "0.25" : "0.6");
+      }}
+      onPointerLeave={(e) => { const st = e.currentTarget.style; st.setProperty("--rx", "0deg"); st.setProperty("--ry", "0deg"); st.setProperty("--glare", "0"); }}>
       <div className="flex items-center justify-between">
         <span className={`font-mono text-[11px] font-medium tracking-[0.12em] ${labelColor[tier]}`}>{tierLabel(d, t)} · {cardNumber(d)}</span>
         <span className="text-xs text-mute">{catLabel(d.category, t)}</span>
@@ -41,13 +49,14 @@ export function BigCard({ d, place }: { d: Dish; place: Place | null }) {
   );
 }
 
-export function MiniCard({ d, place, showPlace = false }: { d: Dish; place?: Place | null; showPlace?: boolean }) {
+export function MiniCard({ d, place, showPlace = false, reveal }: { d: Dish; place?: Place | null; showPlace?: boolean; reveal?: number }) {
   const { t, tastings } = useApp();
   const owned = tastings.has(d.id);
   const tier = tierOf(d);
   return (
     <Link href={`/plat?id=${encodeURIComponent(d.id)}`}
-      className={`card-${tier} ${owned ? "" : "card-locked"} flex min-h-[168px] flex-col gap-1.5 rounded-xl p-2.5 transition active:scale-[0.98]`}>
+      style={reveal != null ? { animationDelay: `${reveal * 0.18}s` } : undefined}
+      className={`card-${tier} ${owned || reveal != null ? "" : "card-locked"} ${reveal != null ? "card-reveal" : ""} flex min-h-[168px] flex-col gap-1.5 rounded-xl p-2.5 transition active:scale-[0.98]`}>
       <div className="flex items-center justify-between gap-1">
         <span className={`truncate font-mono text-[8px] font-medium tracking-widest ${labelColor[tier]}`}>{d.gold ? "GOLD" : t[d.rarity].toUpperCase()}</span>
         {owned && <span className={`text-[10px] ${labelColor[tier]}`} aria-label={t.inAlbum}>●</span>}

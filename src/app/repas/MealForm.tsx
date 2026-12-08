@@ -132,7 +132,7 @@ export function MealForm() {
       <div className="flex flex-col gap-5 px-4 pt-[max(1.5rem,env(safe-area-inset-top))]">
         <h1 className="font-display text-3xl font-bold">{t.mealSaved}</h1>
         <p className="text-sm text-mute">{fmt(t.mealSavedSub, { n: done.length, place: place.n })}{verified ? ` ${t.mealVerified}` : ""}</p>
-        <div className="grid grid-cols-3 gap-2.5">{done.map((d) => <MiniCard key={d.id} d={d} place={place} />)}</div>
+        <div className="grid grid-cols-3 gap-2.5">{done.map((d, i) => <MiniCard key={d.id} d={d} place={place} reveal={i} />)}</div>
         <Link href="/album" className="flex min-h-12 items-center justify-center rounded-full bg-leaf-soft font-semibold text-night">{t.seeAlbum}</Link>
         <Link href={`/resto?id=${encodeURIComponent(place.id)}`} className="text-center text-sm text-leaf-soft">@ {place.n} →</Link>
       </div>

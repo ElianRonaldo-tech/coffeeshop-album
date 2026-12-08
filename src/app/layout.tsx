@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
-import { TabBar } from "@/components/TabBar";
+import { AppShell } from "@/components/AppShell";
 import { APP_NAME } from "@/config/brand";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -22,8 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" className={`${inter.variable} ${bricolage.variable} ${mono.variable} h-full antialiased`}>
       <body className="min-h-full">
         <Providers>
-          <main className="mx-auto min-h-dvh max-w-xl pb-28">{children}</main>
-          <TabBar />
+          <AppShell>{children}</AppShell>
         </Providers>
       </body>
     </html>

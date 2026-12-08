@@ -47,3 +47,22 @@ a { -webkit-tap-highlight-color: transparent; }
 .maplibregl-popup-content { background: #fffaf2 !important; color: #2b1a16; border: 1px solid #dfc8ab; border-radius: 14px !important; }
 .maplibregl-ctrl-attrib { background: rgba(251,243,230,0.8) !important; color: #6f5a50; }
 .maplibregl-ctrl-attrib a { color: #6f5a50 !important; }
+
+/* Mouvements inspirés des pages produit : carte qui se retourne quand on la gagne, reflet qui suit le doigt. */
+@keyframes card-reveal {
+  0% { transform: perspective(900px) rotateY(180deg) scale(0.7); opacity: 0; }
+  55% { transform: perspective(900px) rotateY(-12deg) scale(1.05); opacity: 1; }
+  100% { transform: perspective(900px) rotateY(0) scale(1); opacity: 1; }
+}
+@keyframes card-shine { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(220%) skewX(-18deg); } }
+.card-reveal { animation: card-reveal 0.9s cubic-bezier(.2,.8,.2,1) both; position: relative; overflow: hidden; }
+.card-reveal::after { content: ""; position: absolute; inset: 0; width: 45%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent);
+  animation: card-shine 0.9s ease-out both; animation-delay: inherit; }
+.card-tilt { transition: transform 0.25s ease-out; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); will-change: transform; position: relative; }
+.card-tilt::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: var(--glare, 0);
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,0.55), transparent 55%); transition: opacity 0.3s; }
+@media (prefers-reduced-motion: reduce) {
+  .card-reveal, .card-reveal::after { animation: none; }
+  .card-tilt { transform: none; }
+}
