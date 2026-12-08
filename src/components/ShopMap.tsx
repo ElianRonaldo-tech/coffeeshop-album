@@ -7,7 +7,7 @@ import type { Map as MlMap, Marker } from "maplibre-gl";
 ml.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString());
 import { shops, type Shop } from "@/lib/data";
 
-const STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+const STYLE = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json";
 
 export function ShopMap({ selected, onSelect, visitedShopIds }: {
   selected: string | null; onSelect: (s: Shop) => void; visitedShopIds: Set<string>;
@@ -47,7 +47,7 @@ export function ShopMap({ selected, onSelect, visitedShopIds }: {
       const dot = el.firstElementChild as HTMLSpanElement;
       const visited = visitedShopIds.has(id);
       const sel = selected === id;
-      const c = visited ? "#ff8cc4" : "#6ee0a0";
+      const c = visited ? "#b25bd6" : "#7b5cfa";
       dot.style.width = dot.style.height = sel ? "18px" : "12px";
       dot.style.background = c;
       dot.style.boxShadow = `0 0 0 ${sel ? 5 : 3}px ${c}33, 0 0 ${sel ? 22 : 12}px ${c}`;

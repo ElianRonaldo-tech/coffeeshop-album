@@ -20,11 +20,11 @@ export function TabBar() {
     { href: "/profile", label: t.tabProfile, icon: icons.profile, active: path.startsWith("/profile") || path.startsWith("/login") },
   ];
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-night/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-night/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
       <div className="mx-auto flex max-w-xl justify-around px-2 py-2">
         {tabs.map((tab) => (
           <Link key={tab.href} href={tab.href}
-            className={`flex min-h-11 min-w-16 flex-col items-center justify-center gap-1 text-[11px] ${tab.active ? "text-leaf-soft" : "text-[#8a9590]"}`}>
+            className={`flex min-h-11 min-w-16 flex-col items-center justify-center gap-1 text-[11px] ${tab.active ? "text-leaf-soft" : "text-dim"}`}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{tab.icon}</svg>
             {tab.label}
           </Link>

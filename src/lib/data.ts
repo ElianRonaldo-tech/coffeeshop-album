@@ -2,13 +2,16 @@ import shopsJson from "@/data/shops.json";
 import productsJson from "@/data/products.json";
 
 export type Rarity = "common" | "rare" | "legendary";
+export type Tier = Rarity | "gold";
+export type Category = "weed" | "hash" | "preroll" | "edible" | "extract" | "other";
+export const CATEGORIES: Category[] = ["weed", "hash", "preroll", "edible", "extract", "other"];
 export type Shop = {
   id: string; slug: string; name: string; district: string | null; address: string | null;
   hours: string | null; website: string | null; phone: string | null; menuDate: string | null;
-  reliability: string; lat: number; lng: number; productCount: number;
+  reliability: string; lat: number; lng: number; productCount: number; logo?: string | null;
 };
 export type Product = {
-  id: string; slug: string; shopId: string; name: string; strain: string; category: string;
+  id: string; slug: string; shopId: string; name: string; strain: string; category: Category; gold: boolean;
   type: "indica" | "sativa" | "hybrid" | null; price: string | null; pricePerGram: number | null;
   priceBand: string | null; thc: number | null; brand: string | null; description: string | null;
   menuDate: string | null; toCheck: boolean; rarity: Rarity; shopsWithStrain: number;
@@ -22,8 +25,9 @@ export const productById = new Map(products.map((p) => [p.id, p]));
 export const productsByShop = (shopId: string) => products.filter((p) => p.shopId === shopId);
 
 export const cardNumber = (p: Product) => "#" + p.id.replace("F-", "");
-export const categoryGroup = (c: string) => (c === "weed" ? "weed" : c === "hash" ? "hash" : "other");
-export const rarityRank: Record<Rarity, number> = { legendary: 0, rare: 1, common: 2 };
+export const tierOf = (p: Product): Tier => (p.gold ? "gold" : p.rarity);
+export const tierRank: Record<Tier, number> = { gold: 0, legendary: 1, rare: 2, common: 3 };
+export const byTier = (a: Product, b: Product) => tierRank[tierOf(a)] - tierRank[tierOf(b)] || (b.pricePerGram ?? 0) - (a.pricePerGram ?? 0) || a.name.localeCompare(b.name);
 
 export function shortDistrict(d: string | null) {
   if (!d) return "";

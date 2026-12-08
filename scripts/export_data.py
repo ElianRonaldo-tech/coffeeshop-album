@@ -24,12 +24,15 @@ for r in prods:
     rar='legendary' if (n==1 and top) else ('rare' if (n<=2 and (mid or top)) else 'common')
     t=(r[6] or '').lower()
     t='indica' if 'indica' in t else 'sativa' if 'sativa' in t else 'hybrid' if 'hybrid' in t or 'hybride' in t else None
-    out.append(dict(id=r[0], slug=slug(f"{r[3]}-{r[0]}"), shopId=r[1], name=r[3], strain=v, category=r[5], type=t,
+    cat={'weed':'weed','hash':'hash','preroll':'preroll','edible':'edible','rosin':'extract'}.get(r[5],'other')
+    ppg=r[8] and float(r[8])
+    gold=bool(ppg and ((cat=='weed' and ppg>=18) or (cat=='hash' and ppg>=45) or (cat=='extract' and ppg>=60)))
+    out.append(dict(id=r[0], slug=slug(f"{r[3]}-{r[0]}"), shopId=r[1], name=r[3], strain=v, category=cat, gold=gold, type=t,
         price=r[7], pricePerGram=r[8], priceBand=(r[9] or '').replace(' (bande Greenmeister)','') or None, thc=r[10], brand=r[11],
         description=r[12], menuDate=str(r[14]) if r[14] else None, toCheck=bool(r[15]), rarity=rar, shopsWithStrain=n))
 for s in shops:
     s['productCount']=sum(1 for p in out if p['shopId']==s['id'])
-json.dump(shops, open('/home/user/app/src/data/shops.json','w'), ensure_ascii=False, indent=1)
-json.dump(out, open('/home/user/app/src/data/products.json','w'), ensure_ascii=False)
+json.dump(shops, open('src/data/shops.json','w'), ensure_ascii=False, indent=1)
+json.dump(out, open('src/data/products.json','w'), ensure_ascii=False)
 from collections import Counter
 print(len(shops), len(out), Counter(p['rarity'] for p in out), Counter(p['category'] for p in out), Counter(s['reliability'] for s in shops))

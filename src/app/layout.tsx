@@ -16,9 +16,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "black-translucent" },
 };
-export const viewport: Viewport = { themeColor: "#0e1413", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#f6efe4", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${bricolage.variable} ${mono.variable} h-full antialiased`}>
       <body className="min-h-full">

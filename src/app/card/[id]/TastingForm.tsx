@@ -93,7 +93,7 @@ export function TastingForm({ productId, onSaved }: { productId: string; onSaved
           <legend className="mb-1.5 text-sm text-mute">{t.postAs}</legend>
           {[false, true].map((a) => (
             <button key={String(a)} type="button" onClick={() => setAnon(a)} aria-pressed={anon === a}
-              className={`min-h-10 flex-1 rounded-full text-sm ${anon === a ? "bg-neon-soft font-semibold text-night" : "border border-line-2 text-[#c9cfcb]"}`}>
+              className={`min-h-10 flex-1 rounded-full text-sm ${anon === a ? "bg-neon-soft font-semibold text-night" : "border border-line-2 text-mute"}`}>
               {a ? t.anonymous : t.signed}
             </button>
           ))}

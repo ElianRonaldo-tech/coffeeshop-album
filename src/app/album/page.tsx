@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { productById, shopById, products, rarityRank, type Product } from "@/lib/data";
+import { productById, shopById, products, byTier, tierOf, type Product } from "@/lib/data";
 import { useApp } from "@/components/Providers";
 import { MiniCard } from "@/components/GameCard";
 import { fmt } from "@/lib/i18n";
@@ -16,7 +16,7 @@ export default function AlbumPage() {
 
   const groups: { key: string; title: string; total: number; items: Product[] }[] = mode === "shop"
     ? shopIds.map((id) => ({ key: id, title: shopById.get(id)!.name, total: shopById.get(id)!.productCount, items: mine.filter((p) => p.shopId === id) }))
-    : (["legendary", "rare", "common"] as const).map((r) => ({ key: r, title: t[r], total: products.filter((p) => p.rarity === r).length, items: mine.filter((p) => p.rarity === r) })).filter((g) => g.items.length);
+    : (["gold", "legendary", "rare", "common"] as const).map((r) => ({ key: r, title: r === "gold" ? t.gold : t[r], total: products.filter((p) => tierOf(p) === r).length, items: mine.filter((p) => tierOf(p) === r) })).filter((g) => g.items.length);
 
   return (
     <div className="flex flex-col gap-4 px-4 pt-[max(1.5rem,env(safe-area-inset-top))]">
@@ -31,12 +31,12 @@ export default function AlbumPage() {
           <div className="flex flex-col gap-1.5">
             <div className="flex justify-between text-sm"><span>{fmt(t.albumStats, { cards: mine.length, shops: shopIds.length })}</span>
               <span className="font-mono text-mute">{mine.length} / {products.length}</span></div>
-            <div className="h-1.5 rounded-full bg-white/10"><div className="h-1.5 rounded-full bg-gradient-to-r from-leaf to-neon" style={{ width: `${mine.length ? Math.max(3, (mine.length / products.length) * 100) : 0}%` }} /></div>
+            <div className="h-1.5 rounded-full bg-ink/10"><div className="h-1.5 rounded-full bg-gradient-to-r from-leaf to-neon" style={{ width: `${mine.length ? Math.max(3, (mine.length / products.length) * 100) : 0}%` }} /></div>
             <div className="text-xs text-dim">{fmt(t.freeLimit, { n: Math.min(mine.length, FREE_ALBUM_LIMIT), max: FREE_ALBUM_LIMIT })}</div>
           </div>
           <div className="flex gap-2">
             {(["shop", "rarity"] as const).map((m) => (
-              <button key={m} onClick={() => setMode(m)} className={`min-h-9 rounded-full px-4 text-sm ${mode === m ? "bg-leaf-soft font-semibold text-night" : "border border-line-2 text-[#c9cfcb]"}`}>
+              <button key={m} onClick={() => setMode(m)} className={`min-h-9 rounded-full px-4 text-sm ${mode === m ? "bg-leaf-soft font-semibold text-night" : "border border-line-2 text-mute"}`}>
                 {m === "shop" ? t.bySort : t.byRarity}</button>
             ))}
           </div>
@@ -48,7 +48,7 @@ export default function AlbumPage() {
                 <span className="font-mono text-xs text-mute">{g.items.length} / {g.total}</span>
               </div>
               <div className="grid grid-cols-3 gap-2.5">
-                {g.items.sort((a, b) => rarityRank[a.rarity] - rarityRank[b.rarity]).map((p) => <MiniCard key={p.id} p={p} showShop={mode === "rarity"} />)}
+                {g.items.sort(byTier).map((p) => <MiniCard key={p.id} p={p} showShop={mode === "rarity"} />)}
               </div>
             </section>
           ))}

@@ -6,7 +6,7 @@ import { shops, productById, shortDistrict, type Shop } from "@/lib/data";
 import { useApp } from "@/components/Providers";
 import { fmt } from "@/lib/i18n";
 import { APP_NAME } from "@/config/brand";
-import { Stamp } from "@/components/Art";
+import { ShopLogo } from "@/components/Art";
 
 const ShopMap = dynamic(() => import("@/components/ShopMap").then((m) => m.ShopMap), {
   ssr: false, loading: () => <div className="h-full w-full bg-night-2" />,
@@ -42,7 +42,7 @@ export function Explore() {
         {sel && (
           <div className="absolute inset-x-3 bottom-3 z-10">
             <div className="card-rare flex items-center gap-3 rounded-2xl p-3">
-              <Stamp name={sel.name} rarity="rare" size={48} />
+              <ShopLogo shop={sel} size={48} />
               <div className="min-w-0 flex-1">
                 <div className="truncate font-display text-lg font-bold">{sel.name}</div>
                 <div className="truncate text-xs text-mute">{shortDistrict(sel.district)} · {ownedByShop.get(sel.id) ?? 0} / {sel.productCount} {t.cards}</div>
@@ -62,7 +62,7 @@ export function Explore() {
             return (
               <li key={s.id}>
                 <Link href={`/shop/${s.slug}`} className="flex items-center gap-3 rounded-2xl border border-line bg-night-2 p-3 active:bg-panel">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: own ? "#ff8cc4" : "#6ee0a0", boxShadow: `0 0 10px ${own ? "#ff8cc4" : "#6ee0a0"}` }} />
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: own ? "#b25bd6" : "#7b5cfa", boxShadow: `0 0 10px ${own ? "#b25bd6" : "#7b5cfa"}` }} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-semibold">{s.name}</div>
                     <div className="truncate text-xs text-mute">{shortDistrict(s.district)}</div>

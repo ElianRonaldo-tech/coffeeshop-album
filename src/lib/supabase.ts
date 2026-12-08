@@ -13,5 +13,10 @@ export type Tasting = {
 };
 export type PublicReview = {
   id: string; product_id: string; taste: number | null; effect: number | null; review: string;
-  pseudo: string | null; created_at: string;
+  pseudo: string | null; avatar: unknown; created_at: string;
+};
+export type Profile = {
+  id: string; pseudo: string; avatar: unknown; bio: string | null; home_city: string | null; country: string | null;
+  favorite_type: "indica" | "sativa" | "hybrid" | "all" | null; favorite_form: string | null;
+  experience: "curious" | "regular" | "connoisseur" | null; album_public: boolean; created_at: string;
 };

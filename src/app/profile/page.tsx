@@ -1,20 +1,50 @@
 "use client";
 import Link from "next/link";
+import { useMemo } from "react";
 import { useApp } from "@/components/Providers";
-import { LANGS } from "@/lib/i18n";
+import { LANGS, fmt } from "@/lib/i18n";
 import { supabase } from "@/lib/supabase";
 import { APP_NAME } from "@/config/brand";
+import { Avatar } from "@/components/avatar/Avatar";
+import { normalizeAvatar } from "@/components/avatar/options";
+import { ProfileChips, MemberSince } from "@/components/ProfileBits";
+import { productById } from "@/lib/data";
 
 export default function ProfilePage() {
-  const { t, lang, setLang, session, pseudo } = useApp();
+  const { t, lang, setLang, session, profile, tastings } = useApp();
+  const stats = useMemo(() => {
+    const ps = [...tastings.values()].map((x) => productById.get(x.product_id)).filter(Boolean);
+    return { cards: ps.length, shops: new Set(ps.map((p) => p!.shopId)).size, gold: ps.filter((p) => p!.gold).length, reviews: [...tastings.values()].filter((x) => x.review_public).length };
+  }, [tastings]);
+
   return (
     <div className="flex flex-col gap-5 px-4 pt-[max(1.5rem,env(safe-area-inset-top))]">
       <h1 className="font-display text-3xl font-bold">{t.profileTitle}</h1>
       {session ? (
-        <div className="card-legendary flex items-center gap-4 rounded-3xl p-5">
-          <div className="grid h-14 w-14 place-items-center rounded-full border border-dashed border-neon font-display text-xl text-neon-soft">{(pseudo ?? "?").slice(0, 1).toUpperCase()}</div>
-          <div className="font-display text-2xl font-bold">{pseudo ?? "…"}</div>
-        </div>
+        <>
+          <section className="card-rare flex flex-col items-center gap-3 rounded-3xl p-5 text-center">
+            <Avatar config={normalizeAvatar(profile?.avatar)} size={120} title={profile?.pseudo} />
+            <div>
+              <div className="font-display text-2xl font-bold">{profile?.pseudo ?? "…"}</div>
+              <span className="text-xs text-leaf-soft">{fmt(t.explorerLevel, { n: 1 + Math.floor(stats.cards / 5) })}</span>
+            </div>
+            {profile?.bio && <p className="whitespace-pre-line text-sm">{profile.bio}</p>}
+            {profile && <ProfileChips p={profile} />}
+            {profile && <MemberSince date={profile.created_at} />}
+            {!profile?.avatar && <p className="text-sm text-mute">{t.welcomeProfile}</p>}
+            <Link href="/profile/edit" className="flex min-h-11 items-center rounded-full bg-leaf-soft px-5 text-sm font-semibold text-night">
+              {profile?.avatar ? t.editProfile : t.createProfile}
+            </Link>
+          </section>
+          <dl className="grid grid-cols-4 gap-2 text-center">
+            {[[t.cards, stats.cards], ["Shops", stats.shops], [t.gold, stats.gold], [t.reviews, stats.reviews]].map(([k, v]) => (
+              <div key={String(k)} className="rounded-2xl border border-line bg-night-2 p-3">
+                <dd className="font-display text-xl font-bold">{v}</dd><dt className="text-[11px] capitalize text-mute">{k}</dt>
+              </div>
+            ))}
+          </dl>
+          {profile && <Link href={`/u?p=${encodeURIComponent(profile.pseudo)}`} className="text-center text-sm text-leaf-soft">{t.seeProfile} →</Link>}
+        </>
       ) : (
         <Link href="/login?next=/profile" className="flex min-h-12 items-center justify-center rounded-full bg-leaf-soft px-5 font-semibold text-night">{t.signup}</Link>
       )}
@@ -23,7 +53,7 @@ export default function ProfilePage() {
         <div className="flex gap-2">
           {LANGS.map((l) => (
             <button key={l.code} onClick={() => setLang(l.code)} aria-pressed={lang === l.code}
-              className={`min-h-11 flex-1 rounded-full text-sm ${lang === l.code ? "bg-leaf-soft font-semibold text-night" : "border border-line-2 text-[#c9cfcb]"}`}>{l.label}</button>
+              className={`min-h-11 flex-1 rounded-full text-sm ${lang === l.code ? "bg-leaf-soft font-semibold text-night" : "border border-line-2 text-mute"}`}>{l.label}</button>
           ))}
         </div>
       </fieldset>

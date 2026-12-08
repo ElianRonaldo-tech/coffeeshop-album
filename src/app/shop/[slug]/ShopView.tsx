@@ -1,36 +1,42 @@
 "use client";
 import { useMemo, useState } from "react";
-import { shopById, productsByShop, categoryGroup, rarityRank, shortDistrict } from "@/lib/data";
+import { shopById, productsByShop, byTier, shortDistrict, CATEGORIES, type Category } from "@/lib/data";
 import { useApp } from "@/components/Providers";
-import { MiniCard } from "@/components/GameCard";
-import { Stamp } from "@/components/Art";
+import { MiniCard, catLabel } from "@/components/GameCard";
+import { ShopLogo } from "@/components/Art";
 import { BackLink } from "@/components/BackLink";
 import { fmt } from "@/lib/i18n";
 
-type Filter = "all" | "weed" | "hash" | "other";
+type Filter = "all" | "gold" | Category;
 
 export function ShopView({ shopId }: { shopId: string }) {
   const { t, tastings } = useApp();
   const shop = shopById.get(shopId)!;
-  const all = useMemo(() => productsByShop(shopId).sort((a, b) => rarityRank[a.rarity] - rarityRank[b.rarity] || a.name.localeCompare(b.name)), [shopId]);
+  const all = useMemo(() => productsByShop(shopId).sort(byTier), [shopId]);
   const [f, setF] = useState<Filter>("all");
-  const list = all.filter((p) => f === "all" || categoryGroup(p.category) === f);
   const owned = all.filter((p) => tastings.has(p.id)).length;
   const rel = shop.reliability === "A" ? t.reliabilityA : shop.reliability === "C" ? t.reliabilityC : t.reliabilityD;
-  const filters: Filter[] = ["all", "weed", "hash", "other"];
+  const cats = CATEGORIES.filter((c) => all.some((p) => p.category === c));
+  const goldCount = all.filter((p) => p.gold).length;
+  const filters: { key: Filter; label: string; n: number }[] = [
+    { key: "all", label: t.all, n: all.length },
+    ...(goldCount ? [{ key: "gold" as Filter, label: t.gold, n: goldCount }] : []),
+    ...cats.map((c) => ({ key: c as Filter, label: catLabel(c, t), n: all.filter((p) => p.category === c).length })),
+  ];
+  const sections = f === "all"
+    ? cats.map((c) => ({ key: c, title: catLabel(c, t), items: all.filter((p) => p.category === c) }))
+    : [{ key: f, title: "", items: f === "gold" ? all.filter((p) => p.gold) : all.filter((p) => p.category === f) }];
 
   return (
     <div className="flex flex-col gap-5 px-4 pt-[max(1rem,env(safe-area-inset-top))]">
       <BackLink />
       <header className="flex items-start gap-4">
-        <Stamp name={shop.name} rarity="rare" size={72} />
+        <ShopLogo shop={shop} size={76} />
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-3xl font-bold leading-tight">{shop.name}</h1>
           <p className="text-sm text-mute">{shortDistrict(shop.district)}</p>
-          <span className={`mt-2 inline-block rounded-full border px-2.5 py-1 text-[11px] ${shop.reliability === "A" ? "border-leaf/50 text-leaf-soft" : "border-line-2 text-mute"}`}>
-            {rel}
-          </span>
-          {shop.menuDate && shop.reliability !== "D" && <p className="mt-1 text-[11px] text-dim">{fmt(t.menuFrom, { date: shop.menuDate })}</p>}
+          <span className={`mt-2 inline-block rounded-full border px-2.5 py-1 text-[11px] ${shop.reliability === "A" ? "border-leaf/50 text-leaf-soft" : "border-line-2 text-mute"}`}>{rel}</span>
+          {shop.menuDate && shop.reliability !== "D" && <p className="mt-1 text-[11px] text-mute">{fmt(t.menuFrom, { date: shop.menuDate })}</p>}
         </div>
       </header>
 
@@ -45,20 +51,28 @@ export function ShopView({ shopId }: { shopId: string }) {
 
       <div className="flex flex-col gap-1.5">
         <div className="flex justify-between text-sm"><span>{t.yourProgress}</span><span className="font-mono text-mute">{owned} / {all.length}</span></div>
-        <div className="h-1.5 rounded-full bg-white/10"><div className="h-1.5 rounded-full bg-gradient-to-r from-leaf to-neon" style={{ width: `${all.length ? Math.max(owned ? 4 : 0, (owned / all.length) * 100) : 0}%` }} /></div>
+        <div className="h-1.5 rounded-full bg-ink/10"><div className="h-1.5 rounded-full bg-gradient-to-r from-leaf to-neon" style={{ width: `${all.length ? Math.max(owned ? 4 : 0, (owned / all.length) * 100) : 0}%` }} /></div>
       </div>
 
       {all.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
           {filters.map((x) => (
-            <button key={x} onClick={() => setF(x)}
-              className={`min-h-9 shrink-0 rounded-full px-4 text-sm ${f === x ? "bg-leaf-soft font-semibold text-night" : "border border-line-2 text-[#c9cfcb]"}`}>{t[x]}</button>
+            <button key={x.key} onClick={() => setF(x.key)} aria-pressed={f === x.key}
+              className={`min-h-10 shrink-0 rounded-full px-4 text-sm ${f === x.key
+                ? (x.key === "gold" ? "bg-gold font-semibold text-ink" : "bg-leaf-soft font-semibold text-night")
+                : (x.key === "gold" ? "border border-gold text-gold-ink" : "border border-line-2 text-mute")}`}>
+              {x.label} <span className="font-mono text-[11px] opacity-70">{x.n}</span>
+            </button>
           ))}
         </div>
       )}
-      <div className="grid grid-cols-3 gap-2.5">
-        {list.map((p) => <MiniCard key={p.id} p={p} />)}
-      </div>
+      {goldCount > 0 && f === "gold" && <p className="text-xs text-mute">{t.goldHint}</p>}
+      {sections.map((s) => (
+        <section key={s.key} className="flex flex-col gap-2.5">
+          {s.title && <h2 className="flex items-baseline justify-between font-display text-lg font-bold">{s.title}<span className="font-mono text-xs font-normal text-mute">{s.items.length}</span></h2>}
+          <div className="grid grid-cols-3 gap-2.5">{s.items.map((p) => <MiniCard key={p.id} p={p} />)}</div>
+        </section>
+      ))}
     </div>
   );
 }

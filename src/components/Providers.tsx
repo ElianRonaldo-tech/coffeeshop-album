@@ -2,11 +2,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { DICTS, type Dict, type Lang } from "@/lib/i18n";
-import { supabase, type Tasting } from "@/lib/supabase";
+import { supabase, type Tasting, type Profile } from "@/lib/supabase";
 
 type Ctx = {
   lang: Lang; setLang: (l: Lang) => void; t: Dict;
-  session: Session | null; pseudo: string | null; authReady: boolean;
+  session: Session | null; pseudo: string | null; profile: Profile | null; refreshProfile: () => Promise<void>; authReady: boolean;
   tastings: Map<string, Tasting>; refreshTastings: () => Promise<void>;
 };
 const AppCtx = createContext<Ctx | null>(null);
@@ -26,7 +26,7 @@ function detectLang(): Lang {
 export function Providers({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
   const [session, setSession] = useState<Session | null>(null);
-  const [pseudo, setPseudo] = useState<string | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [authReady, setAuthReady] = useState(!supabase);
   const [tastings, setTastings] = useState<Map<string, Tasting>>(new Map());
 
@@ -55,16 +55,17 @@ export function Providers({ children }: { children: React.ReactNode }) {
     setTastings(new Map((data ?? []).map((r: Tasting) => [r.product_id, r])));
   }, [uid]);
 
-  useEffect(() => {
-    refreshTastings();
-    if (!supabase || !uid) { setPseudo(null); return; }
-    supabase.from("profiles").select("pseudo").eq("id", uid).single()
-      .then(({ data }) => setPseudo(data?.pseudo ?? null));
-  }, [uid, refreshTastings]);
+  const refreshProfile = useCallback(async () => {
+    if (!supabase || !uid) { setProfile(null); return; }
+    const { data } = await supabase.from("profiles").select("*").eq("id", uid).single();
+    setProfile((data as Profile) ?? null);
+  }, [uid]);
+
+  useEffect(() => { refreshTastings(); refreshProfile(); }, [refreshTastings, refreshProfile]);
 
   const value = useMemo(
-    () => ({ lang, setLang, t: DICTS[lang], session, pseudo, authReady, tastings, refreshTastings }),
-    [lang, setLang, session, pseudo, authReady, tastings, refreshTastings]
+    () => ({ lang, setLang, t: DICTS[lang], session, pseudo: profile?.pseudo ?? null, profile, refreshProfile, authReady, tastings, refreshTastings }),
+    [lang, setLang, session, profile, refreshProfile, authReady, tastings, refreshTastings]
   );
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }

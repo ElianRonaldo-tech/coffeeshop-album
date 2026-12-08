@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { products, shopById, rarityRank } from "@/lib/data";
+import { products, shopById, byTier } from "@/lib/data";
 import { useApp } from "@/components/Providers";
 import { MiniCard } from "@/components/GameCard";
 import { fmt } from "@/lib/i18n";
@@ -12,7 +12,7 @@ export default function AddPage() {
     const n = q.trim().toLowerCase();
     if (n.length < 2) return [];
     return products.filter((p) => p.name.toLowerCase().includes(n) || p.strain.toLowerCase().includes(n) || shopById.get(p.shopId)!.name.toLowerCase().includes(n))
-      .sort((a, b) => rarityRank[a.rarity] - rarityRank[b.rarity]).slice(0, 60);
+      .sort(byTier).slice(0, 60);
   }, [q]);
   return (
     <div className="flex flex-col gap-4 px-4 pt-[max(1.5rem,env(safe-area-inset-top))]">

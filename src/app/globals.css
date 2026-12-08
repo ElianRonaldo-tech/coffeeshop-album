@@ -1,39 +1,49 @@
 @import "tailwindcss";
 
+/* Palette crème & violet. Les noms restent ceux du prototype :
+   night = fond crème, ink = texte violet foncé, leaf = violet principal, neon = orchidée. */
 @theme inline {
-  --color-night: #0e1413;
-  --color-night-2: #131a19;
-  --color-panel: #1a2321;
-  --color-line: #2a3532;
-  --color-line-2: #34413d;
-  --color-ink: #eceae2;
-  --color-mute: #a9b2ad;
-  --color-dim: #6f7c77;
-  --color-leaf: #6ee0a0;
-  --color-leaf-soft: #8fe3b0;
-  --color-neon: #ff8cc4;
-  --color-neon-soft: #ffa8d2;
+  --color-night: #f6efe4;
+  --color-night-2: #fffaf2;
+  --color-panel: #fbf5ec;
+  --color-line: #e6dac8;
+  --color-line-2: #d6c7b0;
+  --color-ink: #2b2140;
+  --color-mute: #685d7c;
+  --color-dim: #8f849f;
+  --color-leaf: #7b5cfa;
+  --color-leaf-soft: #6243e0;
+  --color-neon: #b25bd6;
+  --color-neon-soft: #8e3cb0;
+  --color-gold: #c9a24a;
+  --color-gold-ink: #7a5a12;
   --font-sans: var(--font-inter);
   --font-display: var(--font-bricolage);
   --font-mono: var(--font-jetbrains);
 }
 
-html, body { background: #0e1413; color: #eceae2; }
+html, body { background: #f6efe4; color: #2b2140; }
 body {
   font-family: var(--font-inter), system-ui, sans-serif;
   background:
-    radial-gradient(ellipse 70% 30% at 50% 0%, rgba(110,224,160,0.09), transparent 70%),
-    #0e1413;
+    radial-gradient(ellipse 70% 30% at 50% 0%, rgba(123,92,250,0.10), transparent 70%),
+    #f6efe4;
   background-attachment: fixed;
 }
 a { -webkit-tap-highlight-color: transparent; }
 
-.card-common { background: linear-gradient(170deg, #1a2321, #131a19); border: 1px solid #34413d; }
-.card-rare { background: linear-gradient(170deg, #17302a, #10201c); border: 1px solid rgba(110,224,160,0.55); box-shadow: 0 0 22px rgba(110,224,160,0.16), inset 0 0 22px rgba(110,224,160,0.05); }
-.card-legendary { background: linear-gradient(170deg, #2a1a26, #1a1219); border: 1px solid rgba(255,140,196,0.65); box-shadow: 0 0 28px rgba(255,140,196,0.2), 0 0 60px rgba(110,224,160,0.07), inset 0 0 24px rgba(255,140,196,0.06); }
-.card-locked { filter: saturate(0.75) brightness(0.88); }
+/* Cartes : commune, rare, légendaire, gold */
+.card-common { background: linear-gradient(170deg, #fffaf2, #f3e9da); border: 1px solid #d6c7b0; box-shadow: 0 2px 10px rgba(43,33,64,0.06); }
+.card-rare { background: linear-gradient(170deg, #f7f1ff, #ece2fb); border: 1px solid rgba(123,92,250,0.55); box-shadow: 0 0 18px rgba(123,92,250,0.18); }
+.card-legendary { background: linear-gradient(170deg, #3a2a5c, #231a38); border: 1px solid rgba(178,91,214,0.8); box-shadow: 0 0 24px rgba(123,92,250,0.35); color: #f6efe4; }
+.card-legendary .text-mute, .card-legendary .text-dim { color: #cfc3e6; }
+.card-gold { background: linear-gradient(160deg, #fff6dc, #f1dca0 55%, #e2c271); border: 1px solid #c9a24a; box-shadow: 0 0 22px rgba(201,162,74,0.4), inset 0 0 18px rgba(255,255,255,0.4); }
+.card-gold .text-mute { color: #6b5326; }
+.card-art { background: rgba(43,33,64,0.05); }
+.card-legendary .card-art { background: rgba(0,0,0,0.25); }
+.card-gold .card-art { background: rgba(255,255,255,0.35); }
+.card-locked { filter: saturate(0.7); opacity: 0.82; }
 
-.maplibregl-popup-content { background: #1a2321 !important; color: #eceae2; border: 1px solid #34413d; border-radius: 14px !important; padding: 12px 14px !important; }
-.maplibregl-popup-tip { border-top-color: #34413d !important; border-bottom-color: #34413d !important; }
-.maplibregl-ctrl-attrib { background: rgba(14,20,19,0.7) !important; color: #a9b2ad; }
-.maplibregl-ctrl-attrib a { color: #a9b2ad !important; }
+.maplibregl-popup-content { background: #fffaf2 !important; color: #2b2140; border: 1px solid #d6c7b0; border-radius: 14px !important; }
+.maplibregl-ctrl-attrib { background: rgba(246,239,228,0.8) !important; color: #685d7c; }
+.maplibregl-ctrl-attrib a { color: #685d7c !important; }

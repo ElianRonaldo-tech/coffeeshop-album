@@ -27,7 +27,7 @@ export function AgeGate() {
             <div className="flex justify-center gap-2">
               {LANGS.map((l) => (
                 <button key={l.code} onClick={() => setLang(l.code)}
-                  className={`min-h-9 rounded-full px-3 text-xs ${lang === l.code ? "bg-white/10 text-ink" : "text-mute"}`}>{l.code.toUpperCase()}</button>
+                  className={`min-h-9 rounded-full px-3 text-xs ${lang === l.code ? "bg-ink/10 text-ink" : "text-mute"}`}>{l.code.toUpperCase()}</button>
               ))}
             </div>
           </>

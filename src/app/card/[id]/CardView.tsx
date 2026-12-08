@@ -7,6 +7,8 @@ import { BigCard } from "@/components/GameCard";
 import { BackLink } from "@/components/BackLink";
 import { supabase, type PublicReview } from "@/lib/supabase";
 import { TastingForm } from "./TastingForm";
+import { Avatar } from "@/components/avatar/Avatar";
+import { normalizeAvatar } from "@/components/avatar/options";
 
 export function CardView({ id }: { id: string }) {
   const { t, session, lang } = useApp();
@@ -55,9 +57,15 @@ export function CardView({ id }: { id: string }) {
         {reviews.length === 0 && <p className="text-sm text-mute">{t.noReviews}</p>}
         {reviews.map((r) => (
           <article key={r.id} className="rounded-2xl border border-line bg-night-2 p-4">
-            <div className="flex items-center justify-between text-xs text-mute">
-              <span className={r.pseudo ? "font-semibold text-ink" : ""}>{r.pseudo ?? t.anonymousUser}</span>
-              <span>{new Date(r.created_at).toLocaleDateString(lang)}</span>
+            <div className="flex items-center gap-2.5 text-xs text-mute">
+              {r.pseudo ? (
+                <Link href={`/u?p=${encodeURIComponent(r.pseudo)}`} className="flex items-center gap-2 font-semibold text-ink">
+                  <Avatar config={normalizeAvatar(r.avatar)} size={32} title={r.pseudo} />{r.pseudo}
+                </Link>
+              ) : (
+                <span className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-full bg-ink/10 font-display text-ink">?</span>{t.anonymousUser}</span>
+              )}
+              <span className="ml-auto">{new Date(r.created_at).toLocaleDateString(lang)}</span>
             </div>
             <div className="mt-1 font-mono text-xs text-leaf-soft">
               {r.taste ? `${t.taste} ${r.taste}/5` : ""}{r.taste && r.effect ? " · " : ""}{r.effect ? `${t.effect} ${r.effect}/5` : ""}

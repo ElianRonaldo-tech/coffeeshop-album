@@ -30,6 +30,8 @@ export function LoginForm() {
         });
         if (error) { setMsg(error.message); return; }
         if (!data.session) { setMsg(t.checkEmail); return; }
+        router.push("/profile/edit?welcome=1");
+        return;
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) { setMsg(error.message); return; }
