@@ -1,20 +1,32 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { usePlaces, dishesForPlace, placeArea } from "@/lib/data";
+import { usePlaces, dishesForPlace, placeArea, dishById } from "@/lib/data";
+import { supabase, type PlaceReview } from "@/lib/supabase";
+import { ReviewCard } from "@/components/Review";
+import { StarsView } from "@/components/Stars";
+import { fmt } from "@/lib/i18n";
 import { useApp } from "@/components/Providers";
 import { MiniCard, catLabel } from "@/components/GameCard";
 import { PlaceStamp } from "@/components/Art";
 import { BackLink } from "@/components/BackLink";
 
 export function RestoView() {
-  const { t, tastings } = useApp();
+  const { t, tastings, session, dishesVersion } = useApp();
   const id = useSearchParams().get("id") ?? "";
   const data = usePlaces();
   const place = data?.byId.get(id) ?? null;
-  const all = useMemo(() => (place ? dishesForPlace(place) : []), [place]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const all = useMemo(() => (place ? dishesForPlace(place) : []), [place, dishesVersion]);
   const [f, setF] = useState("all");
+  const [stats, setStats] = useState<{ meals: number; avg_ambiance: number | null; avg_service: number | null; avg_dishes: number | null } | null>(null);
+  const [reviews, setReviews] = useState<PlaceReview[]>([]);
+  useEffect(() => {
+    if (!supabase || !id) return;
+    supabase.rpc("place_stats", { p_place_id: id }).then((r) => setStats(((r.data as never[]) ?? [])[0] ?? null));
+    supabase.rpc("place_reviews", { p_place_id: id }).then((r) => setReviews((r.data as PlaceReview[]) ?? []));
+  }, [id]);
 
   if (!data) return <div className="p-8 text-mute">…</div>;
   if (!place) return <div className="flex flex-col gap-4 px-4 pt-6"><BackLink /><p className="text-mute">{t.placeNotFound}</p></div>;
@@ -53,6 +65,18 @@ export function RestoView() {
           <a className="text-leaf-soft" target="_blank" rel="noreferrer" href={place.w.startsWith("http") ? place.w : `https://${place.w}`}>{place.w.replace(/^https?:\/\/(www\.)?/, "")}</a></dd></div>)}
       </dl>
 
+      <div className="grid grid-cols-3 gap-2 text-center">
+        {([[t.ambiance, stats?.avg_ambiance], [t.service, stats?.avg_service], [t.dishesAvg, stats?.avg_dishes]] as [string, number | null | undefined][]).map(([k, v]) => (
+          <div key={k} className="flex flex-col items-center gap-1 rounded-2xl border border-line bg-night-2 p-2.5">
+            <span className="text-[11px] text-mute">{k}</span>
+            {v != null ? <><StarsView value={Number(v)} size={12} /><span className="font-mono text-xs">{String(v).replace(".", ",")}</span></> : <span className="text-xs text-dim">–</span>}
+          </div>
+        ))}
+      </div>
+      <p className="-mt-3 text-center text-xs text-mute">{fmt(t.nMealsHere, { n: stats?.meals ?? 0 })}</p>
+      <Link href={session ? `/repas?place=${encodeURIComponent(place.id)}` : `/login?next=${encodeURIComponent(`/repas?place=${place.id}`)}`}
+        className="flex min-h-12 items-center justify-center rounded-full bg-leaf-soft px-5 font-semibold text-night shadow-[0_0_20px_rgba(224,69,58,0.3)]">{t.rateMealHere}</Link>
+
       {all.length > 0 ? (
         <>
           <div className="flex flex-col gap-1.5">
@@ -83,6 +107,19 @@ export function RestoView() {
           <p className="mt-1">{t.noMenuBody}</p>
         </div>
       )}
+      <section className="flex flex-col gap-3">
+        <h2 className="font-display text-xl font-bold">{t.reviews}</h2>
+        {reviews.length === 0 && <p className="text-sm text-mute">{t.noReviews}</p>}
+        {reviews.map((r) => (
+          <ReviewCard key={r.id} r={{ ...r, rating: null }}>
+            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-mute">
+              {r.ambiance != null && <span>{t.ambiance} {String(r.ambiance).replace(".", ",")}/5</span>}
+              {r.service != null && <span>{t.service} {String(r.service).replace(".", ",")}/5</span>}
+              {r.items.map((it) => { const d = dishById(it.dish_id); return d ? <span key={it.dish_id}>{d.name}{it.rating != null ? ` ${String(it.rating).replace(".", ",")}/5` : ""}</span> : null; })}
+            </div>
+          </ReviewCard>
+        ))}
+      </section>
       <Link href="/" className="text-center text-sm text-leaf-soft">{t.backToMap}</Link>
     </div>
   );

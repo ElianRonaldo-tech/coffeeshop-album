@@ -7,10 +7,12 @@ import { MiniCard } from "@/components/GameCard";
 import { fmt } from "@/lib/i18n";
 
 export default function AlbumPage() {
-  const { t, session, tastings, authReady } = useApp();
+  const { t, session, tastings, authReady, dishesVersion } = useApp();
   const data = usePlaces();
   const [mode, setMode] = useState<"place" | "rarity">("place");
-  const mine = useMemo(() => [...tastings.values()].map((x) => dishById(x.product_id)).filter(Boolean) as Dish[], [tastings]);
+  const mine = useMemo(() => [...tastings.values()].map((x) => dishById(x.dish_id)).filter(Boolean) as Dish[],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tastings, dishesVersion]);
   const placeIds = [...new Set(mine.map((d) => d.placeId))];
   const level = 1 + Math.floor(mine.length / 5);
 

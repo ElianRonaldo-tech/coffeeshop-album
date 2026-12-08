@@ -23,7 +23,7 @@ export type Place = {
 export type Dish = {
   id: string; placeId: string; name: string; category: string; price: number | null;
   description: string | null; source: string | null; date: string | null;
-  kind: "menu" | "signature" | "chain"; rarity: Rarity; gold: boolean;
+  kind: "menu" | "signature" | "chain" | "user"; rarity: Rarity; gold: boolean; pending?: boolean;
 };
 
 type RawDish = { id: string; place: string; n: string; c: string; price: number | null; d: string | null; src: string; date: string | null; kind: "menu" | "signature" };
@@ -45,14 +45,25 @@ const ownById = new Map(ownDishes.map((d) => [d.id, d]));
 const chainById = new Map(raw.chains.map((c) => [c.id, c]));
 const chainsWithMenu = new Set(raw.chains.map((c) => c.chain));
 
+// Plats ajoutés par les utilisateurs (table user_dishes), chargés au démarrage par Providers.
+export type UserDishRow = { id: string; place_id: string; name: string; category: string; is_drink: boolean; price: number | null; status: string };
+const userDishes = new Map<string, Dish>();
+export function registerUserDishes(rows: UserDishRow[]) {
+  for (const r of rows) userDishes.set(r.id, {
+    id: r.id, placeId: r.place_id, name: r.name, category: r.is_drink ? "boisson" : r.category, price: r.price != null ? Number(r.price) : null,
+    description: null, source: null, date: null, kind: "user", rarity: "rare", gold: false, pending: r.status === "pending",
+  });
+}
+export const isDrink = (d: Dish) => d.category === "boisson";
+
 export function dishesForPlace(p: Place): Dish[] {
-  const own = ownDishes.filter((d) => d.placeId === p.id);
+  const own = [...ownDishes.filter((d) => d.placeId === p.id), ...[...userDishes.values()].filter((d) => d.placeId === p.id)];
   const chain = p.ch && chainsWithMenu.has(p.ch) ? raw.chains.filter((c) => c.chain === p.ch).map((c) => fromChain(c, p.id)) : [];
   return [...own, ...chain].sort(byTier);
 }
 
 export function dishById(id: string): Dish | null {
-  const own = ownById.get(id);
+  const own = ownById.get(id) ?? userDishes.get(id);
   if (own) return own;
   const dot = id.indexOf(".");
   if (dot < 0) return null;
@@ -62,7 +73,7 @@ export function dishById(id: string): Dish | null {
 
 /** Tous les plats connus (les plats de chaîne sont déclinés dans chaque resto de la chaîne). */
 export function allDishes(places: Place[]): Dish[] {
-  const out = [...ownDishes];
+  const out = [...ownDishes, ...userDishes.values()];
   for (const p of places) if (p.ch && chainsWithMenu.has(p.ch)) for (const c of raw.chains) if (c.chain === p.ch) out.push(fromChain(c, p.id));
   return out;
 }

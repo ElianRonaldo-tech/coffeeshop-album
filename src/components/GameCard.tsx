@@ -31,10 +31,10 @@ export function BigCard({ d, place }: { d: Dish; place: Place | null }) {
       </div>
       <div className="flex items-center justify-between text-sm">
         <span className="text-mute">{t.yourRating}</span>
-        {mine?.taste ? <StarsView value={mine.taste} size={18} /> : <span className="text-xs text-dim">{t.notTastedYet}</span>}
+        {mine?.rating ? <StarsView value={mine.rating} size={18} /> : <span className="text-xs text-dim">{t.notTastedYet}</span>}
       </div>
       <div className="mt-1 flex justify-between gap-3 border-t border-current/15 pt-2.5 text-xs text-mute">
-        <span className="line-clamp-2">{d.description ?? (d.kind === "signature" ? t.signatureHint : catLabel(d.category, t))}</span>
+        <span className="line-clamp-2">{d.description ?? (d.kind === "signature" ? t.signatureHint : d.pending ? t.pendingDish : catLabel(d.category, t))}</span>
         <span className="shrink-0 font-mono">{priceLabel(d)}</span>
       </div>
     </div>

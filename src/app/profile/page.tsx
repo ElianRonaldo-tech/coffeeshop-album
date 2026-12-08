@@ -11,11 +11,12 @@ import { ProfileChips, MemberSince } from "@/components/ProfileBits";
 import { dishById } from "@/lib/data";
 
 export default function ProfilePage() {
-  const { t, lang, setLang, session, profile, tastings } = useApp();
+  const { t, lang, setLang, session, profile, tastings, mealsCount, dishesVersion } = useApp();
   const stats = useMemo(() => {
-    const ps = [...tastings.values()].map((x) => dishById(x.product_id)).filter(Boolean);
-    return { cards: ps.length, places: new Set(ps.map((p) => p!.placeId)).size, legendary: ps.filter((p) => p!.rarity === "legendary").length, reviews: [...tastings.values()].filter((x) => x.review_public).length };
-  }, [tastings]);
+    const ps = [...tastings.values()].map((x) => dishById(x.dish_id)).filter(Boolean);
+    return { cards: ps.length, places: new Set(ps.map((p) => p!.placeId)).size, legendary: ps.filter((p) => p!.rarity === "legendary").length, meals: mealsCount };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tastings, mealsCount, dishesVersion]);
 
   return (
     <div className="flex flex-col gap-5 px-4 pt-[max(1.5rem,env(safe-area-inset-top))]">
@@ -37,7 +38,7 @@ export default function ProfilePage() {
             </Link>
           </section>
           <dl className="grid grid-cols-4 gap-2 text-center">
-            {[[t.cards, stats.cards], [t.placesShort, stats.places], [t.legendary, stats.legendary], [t.reviews, stats.reviews]].map(([k, v]) => (
+            {[[t.cards, stats.cards], [t.placesShort, stats.places], [t.legendary, stats.legendary], [t.mealsShort, stats.meals]].map(([k, v]) => (
               <div key={String(k)} className="rounded-2xl border border-line bg-night-2 p-3">
                 <dd className="font-display text-xl font-bold">{v}</dd><dt className="text-[11px] capitalize text-mute">{k}</dt>
               </div>

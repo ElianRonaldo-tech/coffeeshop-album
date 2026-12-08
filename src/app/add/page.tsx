@@ -24,7 +24,7 @@ export default function AddPage() {
   const PlaceRow = ({ id }: { id: string }) => {
     const p = data!.byId.get(id)!;
     return (
-      <Link href={`/resto?id=${encodeURIComponent(p.id)}`} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-night-2 p-3">
+      <Link href={`/repas?place=${encodeURIComponent(p.id)}`} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-night-2 p-3">
         <div className="min-w-0"><div className="truncate font-semibold">{p.n}</div><div className="truncate text-xs text-mute">{catLabel(p.c, t)} · {placeArea(p)}</div></div>
         {pos && <span className="shrink-0 font-mono text-xs text-mute">{Math.round(distanceKm(pos, p) * 1000)} m</span>}
       </Link>

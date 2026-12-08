@@ -21,7 +21,7 @@ const LIST_MAX = 60;
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 export function Explore() {
-  const { t, tastings } = useApp();
+  const { t, tastings, dishesVersion } = useApp();
   const data = usePlaces();
   const { pos, state: geo, ask } = useMyPosition();
   const [q, setQ] = useState("");
@@ -30,9 +30,10 @@ export function Explore() {
 
   const visited = useMemo(() => {
     const s = new Set<string>();
-    tastings.forEach((tg) => { const d = dishById(tg.product_id); if (d) s.add(d.placeId); });
+    tastings.forEach((tg) => { const d = dishById(tg.dish_id); if (d) s.add(d.placeId); });
     return s;
-  }, [tastings]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tastings, dishesVersion]);
 
   const filtered = useMemo(() => {
     if (!data) return [];
