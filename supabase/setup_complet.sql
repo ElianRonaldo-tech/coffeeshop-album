@@ -99,7 +99,8 @@ language sql stable security definer set search_path = '' as $$
 $$;
 grant execute on function public.get_reviews(text) to anon, authenticated;
 
-create or replace function public.get_public_album(p_pseudo text)
+drop function if exists public.get_public_album(text);
+create function public.get_public_album(p_pseudo text)
 returns table (product_id text, taste smallint, effect smallint, created_at timestamptz)
 language sql stable security definer set search_path = '' as $$
   select t.product_id, t.taste, t.effect, t.created_at
