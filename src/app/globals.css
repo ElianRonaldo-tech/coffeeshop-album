@@ -66,3 +66,8 @@ a { -webkit-tap-highlight-color: transparent; }
   .card-reveal, .card-reveal::after { animation: none; }
   .card-tilt { transform: none; }
 }
+@keyframes miam-burst { 0% { transform: scale(0.3); opacity: 0; } 30% { transform: scale(1.15); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
+.miam-burst svg { animation: miam-burst 0.7s ease-out both; filter: drop-shadow(0 4px 14px rgba(0,0,0,0.3)); }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet-up { animation: sheet-up 0.28s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .miam-burst svg, .sheet-up { animation: none; } }

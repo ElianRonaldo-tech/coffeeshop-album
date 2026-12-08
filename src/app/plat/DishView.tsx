@@ -36,7 +36,7 @@ export function DishView() {
     [t.description, d.description],
     [t.source, d.kind === "chain" ? t.sourceChain : d.kind === "signature" ? t.sourcePress : d.kind === "user" ? (d.pending ? t.pendingDish : t.sourceUser) : d.date ? `${t.sourceMenu} · ${d.date}` : t.sourceMenu],
   ];
-  const eatHref = `/repas?place=${encodeURIComponent(d.placeId)}&dish=${encodeURIComponent(d.id)}`;
+  const eatHref = `/poster?place=${encodeURIComponent(d.placeId)}&dish=${encodeURIComponent(d.id)}`;
 
   return (
     <div className="flex flex-col gap-5 px-4 pt-[max(1rem,env(safe-area-inset-top))]">

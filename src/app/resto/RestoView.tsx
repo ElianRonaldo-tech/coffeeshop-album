@@ -74,7 +74,7 @@ export function RestoView() {
         ))}
       </div>
       <p className="-mt-3 text-center text-xs text-mute">{fmt(t.nMealsHere, { n: stats?.meals ?? 0 })}</p>
-      <Link href={session ? `/repas?place=${encodeURIComponent(place.id)}` : `/login?next=${encodeURIComponent(`/repas?place=${place.id}`)}`}
+      <Link href={session ? `/poster?place=${encodeURIComponent(place.id)}` : `/login?next=${encodeURIComponent(`/poster?place=${place.id}`)}`}
         className="flex min-h-12 items-center justify-center rounded-full bg-leaf-soft px-5 font-semibold text-night shadow-[0_0_20px_rgba(224,69,58,0.3)]">{t.rateMealHere}</Link>
 
       {all.length > 0 ? (
