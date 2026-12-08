@@ -6,6 +6,8 @@ import { TabBar } from "./TabBar";
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   if (path.startsWith("/bienvenue")) return <>{children}</>;
+  // Une discussion prend tout l'écran, comme dans les messageries : pas de barre d'onglets.
+  if (path.startsWith("/messages/chat")) return <main className="mx-auto max-w-xl">{children}</main>;
   return (
     <>
       <main className={path === "/" ? "mx-auto max-w-xl" : "mx-auto min-h-dvh max-w-xl pb-24"}>{children}</main>

@@ -8,6 +8,7 @@ import { MiniCard } from "./GameCard";
 import { StarsView } from "./Stars";
 import { Sheet } from "./Sheet";
 import { Comments } from "./Comments";
+import { DishTile } from "./DishTile";
 import { supabase, photoUrl, type Profile } from "@/lib/supabase";
 import { follow, type ProfileMeal, type ProfileSummary, type Person } from "@/lib/social";
 import { dishById, usePlaces, type Dish } from "@/lib/data";
@@ -86,7 +87,11 @@ export function ProfileView({ pseudo }: { pseudo: string }) {
           <button onClick={toggleFollow} className={`min-h-10 flex-1 rounded-xl text-sm font-semibold ${sum.my_status ? "bg-panel ring-1 ring-line-2" : "bg-leaf-soft text-night"}`}>
             {sum.my_status === "accepted" ? t.followingBtn : sum.my_status === "pending" ? t.requested : sum.follows_me ? t.followBack : t.follow}
           </button>
-        ) : !session ? <Link href="/login" className="flex min-h-10 flex-1 items-center justify-center rounded-xl bg-leaf-soft text-sm font-semibold text-night">{t.follow}</Link> : null}
+        ) : null}
+        {!own && session && sum && (!p.is_private || sum.my_status === "accepted" || sum.follows_me) && (
+          <Link href={`/messages/chat?p=${encodeURIComponent(p.pseudo)}`} className="flex min-h-10 flex-1 items-center justify-center rounded-xl bg-panel text-sm font-semibold ring-1 ring-line-2">{t.message}</Link>
+        )}
+        {!own && !session && <Link href="/login" className="flex min-h-10 flex-1 items-center justify-center rounded-xl bg-leaf-soft text-sm font-semibold text-night">{t.follow}</Link>}
       </div>
 
       {own && requests.length > 0 && (
@@ -143,7 +148,7 @@ export function ProfileView({ pseudo }: { pseudo: string }) {
               return (
                 <button key={m.id} onClick={() => setOpen(m)} className="relative aspect-square overflow-hidden bg-panel" aria-label={d?.name ?? t.mealPhoto}>
                   {url ? <img src={url} alt="" loading="lazy" className="h-full w-full object-cover" />
-                    : <span className="flex h-full items-center justify-center p-2 text-center text-xs font-semibold">{d?.name}</span>}
+                    : <DishTile dish={d} compact />}
                 </button>
               );
             })}
@@ -155,7 +160,8 @@ export function ProfileView({ pseudo }: { pseudo: string }) {
       {open && (
         <Sheet title={places?.byId.get(open.place_id)?.n ?? ""} onClose={() => setOpen(null)}>
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-            {photoUrl(open.meal_photo) && <img src={photoUrl(open.meal_photo)!} alt="" className="aspect-square w-full object-cover" />}
+            {photoUrl(open.meal_photo) ? <img src={photoUrl(open.meal_photo)!} alt="" className="aspect-square w-full object-cover" />
+              : <div className="aspect-[5/4] w-full"><DishTile dish={open.items[0] ? dishById(open.items[0].dish_id) : null} rating={open.items[0]?.rating} /></div>}
             <div className="flex flex-col gap-1 px-4 py-2">
               {open.items.map((it) => { const d = dishById(it.dish_id); return d ? (
                 <Link key={it.dish_id} href={`/plat?id=${encodeURIComponent(d.id)}`} className="flex items-center gap-2 text-sm"><span className="font-semibold">{d.name}</span>{it.rating != null && <StarsView value={Number(it.rating)} size={13} />}</Link>) : null; })}

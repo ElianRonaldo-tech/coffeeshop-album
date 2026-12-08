@@ -1,0 +1,113 @@
+-- ============================================================
+-- DÉMO « influenceur » : à lancer seul, après etape4_messages.sql.
+-- Crée 540 comptes fictifs (e-mails en @demo.invalid, impossibles à utiliser pour se connecter) :
+-- 40 « amis » avec des repas variés, 500 abonnés de plus, des miams, des commentaires et des messages.
+-- TON compte (et tout compte réel déjà créé) reçoit ces abonnés et suit les 40 amis.
+-- Tout s'efface avec demo_suppression.sql. Relancer ce fichier remplace la démo précédente.
+-- ============================================================
+
+alter table public.profiles add column if not exists is_demo boolean not null default false;
+alter table public.meals add column if not exists is_demo boolean not null default false;
+
+-- Efface une éventuelle démo précédente
+delete from public.meals where is_demo;
+delete from auth.users where email like '%@demo.invalid';
+
+do $$
+declare
+  pseudos text[] := array['lea.gourmand','lucas_eats','emma_food','hugo.miam','chloe.lille','nathan.miam','ines.miam','louis.miam','jade_food','adam_eats','manon.gourmand','yanis.lille','sarah.miam','mehdi_eats','camille.gourmand','theo_eats','lina.miam','noah.gourmand','zoe_food','enzo.miam','anais.gourmand','rayan.lille','clara.gourmand','karim.gourmand','maeva_food','sofiane_food','julie_eats','bilal_eats','oceane.miam','axel.gourmand','lou.lille','ilyes_food','eva_food','samy_eats','alice.miam','malik.gourmand','romane.lille','kenza_food','tom_food','nora.gourmand','kenza_tacos','karim.lille','chloe_tacos27','ilyes.burger','anais_wazemmes','axel_food24','theo.lille','samy_wazemmes','oceane59','manon_5963','julie','chloe_59','anais_food','tom_wazemmes','axel.lille','noah_wazemmes','chloe','enzo.burger','clara','clara_eats','ilyes37','jade6251','ilyes.lille52','malik59','bilal.gourmand','julie_food','maeva.miam23','adam.miam','lea_wazemmes','yanis5919','julie.vieuxlille73','anais_eats','eva_tacos','hugo_wazemmes','malik.frites51','ines_wazemmes','hugo.miam27','oceane_eats77','hugo.lille20','alice.lille','nora27','nora.frites33','clara_tacos16','louis.gourmand60','lou_wazemmes19','ines6234','lou.gourmand','samy68','karim_eats','lucas_59','nathan62','samy_food','clara_5970','nora_59','sarah_5952','camille.miam','clara624','noah_wazemmes89','tom_food93','clara_food14','camille_wazemmes27','lou_tacos','nora.gourmand84','clara_59','louis.frites','sarah_wazemmes','bilal_59','nathan_59','sofiane_wazemmes11','manon_eats','axel_59','lou.burger','adam.vieuxlille','lucas','ines.vieuxlille','jade.frites','sarah.gourmand','lucas5965','theo_59','lina.vieuxlille17','hugo6259','kenza.gourmand','julie.gourmand','eva_eats','samy.vieuxlille57','yanis_tacos20','yanis_eats93','louis.vieuxlille88','samy.vieuxlille','ines.vieuxlille25','noah','eva_wazemmes','chloe_wazemmes65','tom.vieuxlille36','oceane.vieuxlille','lou.vieuxlille','samy59','sarah.gourmand54','louis.frites10','theo.frites86','enzo_5920','karim_eats18','axel.miam','ines.frites','manon.burger','manon6266','sofiane_food46','anais.lille','lucas_food','oceane6243','samy_tacos9','louis_5914','nathan5924','noah_5955','lina.frites66','romane_wazemmes','nathan5989','yanis.frites','lina.lille','camille.lille16','axel71','julie59','emma.vieuxlille','louis_eats24','sarah59','samy_5958','eva.burger45','lucas593','eva.vieuxlille','eva_wazemmes58','ines.burger','bilal.burger51','eva59','camille_food91','hugo.gourmand10','lina.frites11','maeva.gourmand','zoe_tacos38','emma_wazemmes35','oceane43','malik_food40','mehdi_food43','maeva.lille65','lea.lille12','adam.frites','sofiane81','camille.lille','samy.gourmand','tom.frites','ilyes_eats80','adam','eva.burger90','lucas.gourmand','camille.lille18','karim.lille58','malik','alice.burger34','eva.vieuxlille68','chloe62','lina_5934','theo62','camille62','axel_wazemmes','chloe_wazemmes','zoe_5981','sarah.lille','rayan59','enzo_tacos','lea_wazemmes35','ines6263','zoe62','axel_wazemmes16','malik.miam11','lou10','maeva.miam','mehdi.lille','adam62','karim.miam63','sofiane63','oceane.frites19','julie_food16','rayan44','sofiane.lille','sarah6295','zoe5951','karim.frites','hugo5985','zoe.burger','theo5941','sarah_5955','sofiane.vieuxlille','nathan','julie_wazemmes','jade.burger','ilyes','malik_eats54','rayan5995','lina.frites','enzo_wazemmes','sofiane.lille21','chloe.miam','ilyes.vieuxlille43','oceane.frites25','theo.lille72','nathan_food34','romane.miam','julie.frites68','mehdi.frites97','hugo_wazemmes47','mehdi.lille32','maeva.frites','bilal59','lucas_eats91','lou_tacos10','sofiane.gourmand','axel_wazemmes14','camille_eats88','ines.gourmand','emma','camille_tacos','enzo_eats','samy.burger98','louis.lille68','kenza.miam29','tom39','axel59','theo_wazemmes','malik.miam53','enzo64','julie.lille86','bilal_food5','rayan6288','sofiane.miam38','eva.lille26','enzo_59','camille_wazemmes98','zoe.lille','ilyes_tacos29','ilyes.frites','hugo_tacos51','hugo.miam77','adam.frites8','yanis.frites92','anais6211','manon_food84','samy6240','maeva.gourmand43','oceane_eats11','noah.lille16','malik_5946','enzo.gourmand','sarah_food','oceane.miam95','lou','sofiane60','tom_food43','nora92','anais5993','tom_59','axel_5933','bilal.gourmand64','yanis','adam_tacos41','axel_food','tom.lille','sofiane_5953','chloe.burger71','alice_food55','ines.lille11','mehdi.lille91','oceane_eats54','axel_tacos','louis_59','zoe59','karim59','sarah_wazemmes32','theo_eats75','sarah_food33','theo.vieuxlille','ines.burger5','ines30','oceane_food38','camille.lille77','kenza.miam','karim.vieuxlille','oceane_tacos86','lea.lille','nora_food48','rayan_eats33','emma_tacos','mehdi.gourmand42','julie.burger80','enzo.lille64','malik_wazemmes13','sofiane.burger','sofiane6237','enzo.frites','enzo62','clara.frites99','karim.burger94','sofiane.miam','bilal_eats12','sofiane_tacos','axel_592','hugo.vieuxlille51','nathan_tacos','karim62','adam_food67','manon.lille63','sarah596','lou_food82','maeva.lille','nora62','camille_tacos26','lou_eats','emma.frites','manon.frites20','sarah','emma.burger','enzo.burger75','theo.frites48','oceane.vieuxlille3','lea_tacos','axel.miam80','axel.gourmand61','sofiane.lille46','bilal_food57','emma.burger94','anais_59','maeva.burger','jade','louis.miam63','zoe_59','nora_5942','nora59','axel_eats62','mehdi_tacos65','theo_food26','yanis.frites36','anais.frites34','karim.gourmand67','kenza62','ines59','sofiane62','romane_eats98','nathan_wazemmes79','hugo59','lina59','kenza.burger','lea6220','zoe_tacos','julie.vieuxlille7','jade_wazemmes84','emma73','clara5946','alice.miam39','kenza_eats80','lou_eats32','adam_wazemmes82','adam.gourmand','noah.frites','lea','malik_food','kenza_wazemmes','samy6222','lea4','sofiane_eats8','ines','sarah_eats67','tom.burger','eva5981','hugo62','alice56','oceane_eats14','louis_food','lina6282','malik.burger67','lea_eats31','sarah_eats','anais.miam','rayan_tacos81','alice_wazemmes68','lea.gourmand93','mehdi.frites','chloe_tacos','adam14','nora_eats19','lucas89','emma626','chloe.gourmand','karim.miam','alice.burger97','maeva.lille27','louis97','nathan.gourmand','zoe_wazemmes13','mehdi5955','lina37','nora6253','lucas.frites','ines_food7','alice_tacos12','romane.gourmand56','lea.vieuxlille98','hugo13','ilyes62','yanis_wazemmes','manon59','camille_wazemmes82','nathan_wazemmes','malik_5942','clara.lille51','nathan.frites','lucas_food34','bilal.vieuxlille','maeva.burger59','jade.vieuxlille','tom.burger75','anais.vieuxlille58','malik6260','oceane62','kenza.miam60','theo.vieuxlille39','nora_eats','theo6267','clara_eats25','lina62','manon.burger50','enzo.frites14','ines5950','axel56','camille.vieuxlille','zoe_wazemmes33','tom6295','theo.gourmand74','camille.burger','kenza.gourmand24','louis_wazemmes34','ines.frites52','lou_wazemmes53','samy.burger','yanis.burger2','maeva.gourmand14','emma59','manon62','sarah.vieuxlille74','axel.vieuxlille61','eva','karim.vieuxlille95','louis62','clara.burger36','maeva.frites10','julie.frites','clara_tacos29','enzo6268','camille_59','axel.miam9','clara.burger','malik.burger61','noah6233','bilal.burger1','noah_food39','anais_wazemmes80','nathan.burger','adam59','hugo.lille','samy.gourmand75','lea.burger10','kenza_eats','yanis_5920','manon_tacos','tom_5971','enzo.miam28','samy.lille','oceane.burger','malik.lille30','jade_wazemmes8','lou_wazemmes','ilyes.miam70','tom.gourmand','manon.gourmand90','axel_food87','chloe_eats','rayan_59','eva_wazemmes19','emma.miam','jade_food85','karim_food68','malik_59','zoe.frites33','mehdi.burger16','rayan.miam39','jade_tacos','sofiane596','tom.burger6','axel.burger','julie_5984','lea_food','jade_5991','lina.gourmand54'];
+  opts text[][] := array[array['w42478977','PL-00001'],array['w42478977','PL-00002'],array['w42478977','PL-00003'],array['w42478977','PL-00004'],array['w42478977','PL-00005'],array['w42478977','PL-00006'],array['w42478977','PL-00007'],array['w42478977','PL-00008'],array['w42478977','PL-00009'],array['w42478977','PL-00010'],array['w42478977','PL-00011'],array['w42478977','PL-00012'],array['w42478977','PL-00013'],array['n7444485005','PL-00018'],array['n7444485005','PL-00019'],array['n7444485005','PL-00020'],array['n7444485005','PL-00021'],array['n7444485005','PL-00022'],array['n7444485005','PL-00027'],array['n7444485005','PL-00028'],array['n8464276960','PL-00029'],array['n8464276960','PL-00030'],array['n8464276960','PL-00031'],array['n8464276960','PL-00032'],array['n8464276960','PL-00033'],array['n8464276960','PL-00034'],array['n8464276960','PL-00035'],array['n8464276960','PL-00036'],array['n8464276960','PL-00037'],array['n8464276960','PL-00038'],array['n8464276960','PL-00039'],array['n8464276960','PL-00040'],array['n10996980642','PL-00041'],array['n10996980642','PL-00042'],array['n10996980642','PL-00043'],array['n10996980642','PL-00044'],array['n10996980642','PL-00045'],array['n10996980642','PL-00046'],array['n10996980642','PL-00047'],array['n10996980642','PL-00048'],array['n10996980642','PL-00049'],array['n10996980642','PL-00050'],array['n10996980642','PL-00051'],array['n10996980642','PL-00052'],array['n10996980642','PL-00053'],array['n10996980642','PL-00054'],array['n10996980642','PL-00055'],array['n10996980642','PL-00056'],array['n10996980642','PL-00057'],array['n10996980642','PL-00058'],array['n10996980642','PL-00059'],array['n10996980642','PL-00060'],array['n10996980642','PL-00061'],array['n10996980642','PL-00062'],array['n10996980642','PL-00063'],array['n10996980642','PL-00064'],array['n10996980642','PL-00065'],array['n10996980642','PL-00066'],array['n10996980642','PL-00067'],array['n10996980642','PL-00068'],array['n10996980642','PL-00069'],array['n10996980642','PL-00070'],array['n10996980642','PL-00071'],array['n10996980642','PL-00072'],array['n10996980642','PL-00073'],array['n10996980642','PL-00074'],array['n10996980642','PL-00075'],array['n10996980642','PL-00076'],array['n10996980642','PL-00077'],array['n10996980642','PL-00078'],array['n10996980642','PL-00079'],array['n10996980642','PL-00080'],array['n10996980642','PL-00081'],array['n10996980642','PL-00082'],array['n10996980642','PL-00083'],array['n10996980642','PL-00084'],array['n10996980642','PL-00085'],array['n10996980642','PL-00086'],array['n10996980642','PL-00087'],array['n10996980642','PL-00088'],array['n10996980642','PL-00089'],array['n10996980642','PL-00090'],array['n10996980642','PL-00091'],array['n6042843007','P-0003'],array['n8464276960','P-0005'],array['MEL-0012','P-0006'],array['n9080906036','P-0007'],array['n13395217689','P-0008'],array['n7444485005','P-0009'],array['n7448518931','P-0010'],array['n617639563','P-0011'],array['n4960540123','P-0012'],array['n4960540123','P-0013'],array['n4960540123','P-0014'],array['n2213793320','P-0015'],array['n2213793320','P-0016'],array['n2213793320','P-0017'],array['MEL-0987','P-0018'],array['MEL-1007','P-0019'],array['n7343399820','P-0020'],array['n7352816761','P-0021'],array['MEL-0004','P-0022'],array['n7448518934','P-0023'],array['MEL-0990','P-0024'],array['w40992551','P-0025'],array['n7467898593','P-0026'],array['MEL-0981','P-0027'],array['MEL-0975','P-0028'],array['n2952111187','P-0029'],array['n5158700364','P-0030'],array['n4846431902','P-0031'],array['w45899847','P-0032'],array['n5274974090','P-0033'],array['MEL-0989','P-0034'],array['w42533726','CH-0021.w42533726'],array['w42533726','CH-0010.w42533726'],array['w42533726','CH-0026.w42533726'],array['w42533726','CH-0004.w42533726'],array['w42533726','CH-0003.w42533726'],array['w42533726','CH-0027.w42533726'],array['w77380327','CH-0036.w77380327'],array['w77380327','CH-0007.w77380327'],array['w77380327','CH-0024.w77380327'],array['w77380327','CH-0004.w77380327'],array['w77380327','CH-0031.w77380327'],array['w77380327','CH-0017.w77380327'],array['w108107122','CH-0014.w108107122'],array['w108107122','CH-0003.w108107122'],array['w108107122','CH-0006.w108107122'],array['w108107122','CH-0028.w108107122'],array['w108107122','CH-0036.w108107122'],array['w108107122','CH-0035.w108107122'],array['n3319409334','CH-0046.n3319409334'],array['n3319409334','CH-0041.n3319409334'],array['n3319409334','CH-0056.n3319409334'],array['n3319409334','CH-0052.n3319409334'],array['n3319409334','CH-0040.n3319409334'],array['n3319409334','CH-0057.n3319409334'],array['n12435319826','CH-0042.n12435319826'],array['n12435319826','CH-0046.n12435319826'],array['n12435319826','CH-0059.n12435319826'],array['n12435319826','CH-0063.n12435319826'],array['n12435319826','CH-0057.n12435319826'],array['n12435319826','CH-0040.n12435319826'],array['n4248768550','CH-0079.n4248768550'],array['n4248768550','CH-0066.n4248768550'],array['n4248768550','CH-0069.n4248768550'],array['n4248768550','CH-0081.n4248768550'],array['n4248768550','CH-0075.n4248768550'],array['n4248768550','CH-0068.n4248768550'],array['n5274237680','CH-0076.n5274237680'],array['n5274237680','CH-0073.n5274237680'],array['n5274237680','CH-0068.n5274237680'],array['n5274237680','CH-0075.n5274237680'],array['n5274237680','CH-0067.n5274237680'],array['n5274237680','CH-0082.n5274237680'],array['n9332852616','CH-0076.n9332852616'],array['n9332852616','CH-0075.n9332852616'],array['n9332852616','CH-0080.n9332852616'],array['n9332852616','CH-0077.n9332852616'],array['n9332852616','CH-0068.n9332852616'],array['n9332852616','CH-0067.n9332852616']];
+  c5 text[] := array['Les meilleurs tacos que j''ai goûtés, sérieux.','Incroyable, j''y retourne demain.','Le meilleur burger de Lille, je ne débats pas.','Fondant, généreux, parfait.','Allez-y les yeux fermés.','Coup de cœur total 😍','Rien à redire, 10/10.','Le Maroilles fait toute la différence.']; c4 text[] := array['Très bon, un peu d''attente mais ça vaut le coup.','Copieux et pas cher, validé.','Super bon, la sauce maison est top.','Bonne surprise, je recommande.','Frites croustillantes, burger juteux.','Un classique bien fait.']; c3 text[] := array['Correct sans plus.','Bon mais un peu trop salé.','Sympa pour dépanner.','Portion un peu juste pour le prix.']; c2 text[] := array['Déçu, c''était tiède.','Trop gras pour moi.','Pas fou cette fois.'];
+  cl text[] := array['Faut que je teste !','Tu m''emmènes la prochaine fois ?','J''avoue il a l''air ouf','On y va samedi ?','Validé 🔥','Grave d''accord','Ça donne faim là','Le meilleur spot du quartier','Je préfère celui de Wazemmes perso','Trop bien vu !'];
+  real_ids uuid[];
+  demo_ids uuid[];
+  friend_ids uuid[];
+  r uuid; f uuid; m uuid; o int; rating numeric; txt text; i int; k int;
+begin
+  select coalesce(array_agg(id), '{}') into real_ids from public.profiles where not is_demo;
+
+  -- 1. Comptes fictifs (le profil est créé tout seul par le déclencheur d'inscription)
+  insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+  select '00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated',
+         'demo' || g || '@demo.invalid', '', now(), '{"provider":"email","providers":["email"]}'::jsonb,
+         jsonb_build_object('pseudo', pseudos[g]), now() - random() * interval '90 days', now()
+  from generate_series(1, array_length(pseudos, 1)) g;
+
+  select array_agg(p.id order by u.email) into demo_ids
+  from public.profiles p join auth.users u on u.id = p.id where u.email like '%@demo.invalid';
+  update public.profiles p set is_demo = true, home_city = 'Lille',
+    avatar = jsonb_build_object('bg', floor(random()*7)::int, 'skin', floor(random()*12)::int, 'face', floor(random()*5)::int,
+      'hair', floor(random()*18)::int, 'hairColor', floor(random()*10)::int, 'eyes', floor(random()*7)::int, 'eyeColor', floor(random()*6)::int,
+      'brows', floor(random()*6)::int, 'nose', floor(random()*5)::int, 'mouth', floor(random()*8)::int,
+      'facialHair', case when random() < 0.3 then floor(random()*8)::int else 0 end,
+      'glasses', case when random() < 0.25 then floor(random()*8)::int else 0 end,
+      'outfit', floor(random()*8)::int, 'outfitColor', floor(random()*12)::int)
+  where p.id = any(demo_ids);
+
+  -- Les 40 premiers sont les « amis » : ils mangent, notent, commentent
+  select array_agg(p.id) into friend_ids from public.profiles p where p.id = any(demo_ids) and p.pseudo = any(pseudos[1:40]);
+  update public.profiles set bio = (array['Toujours partant pour un kebab 🌯','Étudiante à Lille, je note tout','Chasseur de frites croustillantes','Burger addict depuis 2009','Je teste, tu goûtes'])[1 + floor(random()*5)::int]
+  where id = any(friend_ids);
+
+  -- 2. Abonnements : tous les comptes fictifs te suivent, tu suis les 40 amis, les amis se suivent un peu entre eux
+  foreach r in array real_ids loop
+    insert into public.follows (follower_id, followee_id) select d, r from unnest(demo_ids) d on conflict do nothing;
+    insert into public.follows (follower_id, followee_id) select r, f2 from unnest(friend_ids) f2 on conflict do nothing;
+  end loop;
+  insert into public.follows (follower_id, followee_id)
+  select a, b from unnest(friend_ids) a cross join unnest(friend_ids) b where a <> b and random() < 0.25 on conflict do nothing;
+  update public.follows set status = 'accepted' where follower_id = any(demo_ids) or followee_id = any(demo_ids);
+
+  -- 3. Repas des amis (3 à 7 chacun) et 9 repas pour ton profil
+  foreach f in array friend_ids || real_ids loop
+    for k in 1 .. case when f = any(real_ids) then 9 else 3 + floor(random()*5)::int end loop
+      o := 1 + floor(random() * array_length(opts, 1))::int;
+      rating := least(5, greatest(1.5, round((3.2 + random()*2.2 - case when random() < 0.12 then 1.5 else 0 end) * 2) / 2));
+      txt := case when rating >= 4.5 then c5[1 + floor(random()*array_length(c5,1))::int]
+                  when rating >= 3.5 then c4[1 + floor(random()*array_length(c4,1))::int]
+                  when rating >= 2.5 then c3[1 + floor(random()*array_length(c3,1))::int]
+                  else c2[1 + floor(random()*array_length(c2,1))::int] end;
+      insert into public.meals (user_id, place_id, ambiance, service, comment, verified, distance_m, eaten_at, created_at, is_demo)
+      values (f, opts[o][1],
+        case when random() < 0.6 then round((3 + random()*2) * 2) / 2 end,
+        case when random() < 0.6 then round((2.5 + random()*2.5) * 2) / 2 end,
+        case when random() < 0.85 then txt end, random() < 0.7, floor(random()*120)::int,
+        now() - random() * interval '30 days', now(), true)
+      returning id into m;
+      insert into public.meal_items (meal_id, user_id, dish_id, rating) values (m, f, opts[o][2], rating);
+    end loop;
+  end loop;
+
+  -- 4. Miams et commentaires
+  insert into public.meal_likes (meal_id, user_id)
+  select mm.id, d.id from public.meals mm
+  cross join lateral (select x as id from unnest(demo_ids) x order by random()
+    limit case when mm.user_id = any(real_ids) then 150 + floor(random()*350)::int else floor(random()*45)::int end) d
+  where mm.is_demo and d.id <> mm.user_id on conflict do nothing;
+  insert into public.meal_comments (meal_id, user_id, body, created_at)
+  select mm.id, c.id, cl[1 + floor(random()*array_length(cl,1))::int], mm.eaten_at + random() * interval '1 day'
+  from public.meals mm
+  cross join lateral (select x as id from unnest(friend_ids) x order by random()
+    limit case when mm.user_id = any(real_ids) then 4 + floor(random()*8)::int else floor(random()*4)::int end) c
+  where mm.is_demo and c.id <> mm.user_id;
+
+  -- 5. Messages privés : 15 amis t'ont écrit, certains messages pas encore lus
+  foreach r in array real_ids loop
+    for i in 1 .. 15 loop
+      insert into public.messages (sender_id, recipient_id, body, created_at, read_at)
+      select friend_ids[i], r, b, now() - (16 - i) * interval '7 hours' + n * interval '1 minute',
+             case when i <= 10 then now() end
+      from unnest(case i when 1 then array['Yo t''as testé le nouveau tacos à Wazemmes ?','Viens on y va samedi'] when 2 then array['Ton dernier post m''a donné faim 😂'] when 3 then array['Tu me conseilles quoi au Pacha ?','Je veux pas me louper'] when 4 then array['Go burger ce soir ?'] when 5 then array['J''ai suivi ton conseil pour Big Fernand, incroyable','Le Brigitte 🔥'] when 6 then array['T''as vu le classement de la semaine ?'] when 7 then array['Tu peux me faire découvrir un spot dans le Vieux-Lille ?'] when 8 then array['Merci pour la reco, c''était top !'] when 9 then array['On fait un défi kebab ce week-end ?','Le perdant paie'] when 10 then array['Ton profil est trop stylé'] when 11 then array['Tu manges où demain midi ?'] when 12 then array['J''ai ajouté une carte légendaire 😎'] when 13 then array['Grosse dinguerie la friterie que t''as postée'] when 14 then array['Tu connais un bon resto pas cher vers Fives ?'] when 15 then array['Hâte de voir ton prochain repas'] end) with ordinality as t(b, n);
+      if i <= 6 then
+        insert into public.messages (sender_id, recipient_id, body, created_at, read_at)
+        values (r, friend_ids[i], (array['Grave !','Ouais carrément','Je te dis ça ce soir','Haha validé','Merci 🙏','Go !'])[i], now() - (16 - i) * interval '7 hours' + interval '20 minutes', now());
+      end if;
+    end loop;
+  end loop;
+end $$;
+
+-- Vérification
+select (select count(*) from public.profiles where is_demo) as comptes_demo,
+       (select count(*) from public.meals where is_demo) as repas_demo,
+       (select count(*) from public.meal_likes l join public.meals m on m.id = l.meal_id where m.is_demo) as miams,
+       (select count(*) from public.messages m join public.profiles p on p.id = m.sender_id where p.is_demo) as messages_recus;

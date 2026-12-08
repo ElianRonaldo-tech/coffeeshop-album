@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { useApp } from "./Providers";
 import { UserPic } from "./UserPic";
 import { StarsView } from "./Stars";
+import { DishTile } from "./DishTile";
 import { photoUrl } from "@/lib/supabase";
 import { ago, setLike, type FeedItem } from "@/lib/social";
 import { dishById, usePlaces } from "@/lib/data";
@@ -53,12 +54,11 @@ export function PostCard({ post, onComments }: { post: FeedItem; onComments: (p:
         </div>
         <span className="text-xs text-dim">{ago(post.eaten_at, lang)}</span>
       </header>
-      {photo && (
-        <div className="relative aspect-square w-full select-none bg-panel" onClick={tap}>
-          <img src={photo} alt={dish?.name ?? t.mealPhoto} loading="lazy" className="h-full w-full object-cover" draggable={false} />
-          {burst && <div className="miam-burst absolute inset-0 grid place-items-center"><MiamIcon on size={110} /></div>}
-        </div>
-      )}
+      <div className={`relative w-full select-none bg-panel ${photo ? "aspect-square" : "aspect-[5/4]"}`} onClick={tap}>
+        {photo ? <img src={photo} alt={dish?.name ?? t.mealPhoto} loading="lazy" className="h-full w-full object-cover" draggable={false} />
+          : <DishTile dish={dish} rating={main?.rating} />}
+        {burst && <div className="miam-burst absolute inset-0 grid place-items-center"><MiamIcon on size={110} /></div>}
+      </div>
       <div className="flex items-center gap-4 px-4 pt-2.5">
         <button onClick={() => toggle()} aria-pressed={liked} aria-label={t.miam} className="flex min-h-10 items-center gap-1.5 active:scale-90">
           <MiamIcon on={liked} /><span className="text-sm font-semibold">{likes > 0 ? likes : ""}</span>

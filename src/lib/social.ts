@@ -42,3 +42,28 @@ export function ago(iso: string, lang: string) {
   if (s < 604800) return rtf.format(-Math.round(s / 86400), "day");
   return new Date(iso).toLocaleDateString(lang, { day: "numeric", month: "short" });
 }
+
+// ---- Messages privés ----
+export type Conversation = { other_id: string; pseudo: string; avatar: unknown; photo: string | null; last_body: string; last_at: string; last_mine: boolean; unread: number };
+export type ChatMsg = { id: string; mine: boolean; body: string; dish_id: string | null; created_at: string };
+
+export async function loadConversations() {
+  if (!supabase) return [];
+  const { data } = await supabase.rpc("conversations");
+  return (data as Conversation[]) ?? [];
+}
+export async function loadChat(pseudo: string) {
+  if (!supabase) return [];
+  const { data } = await supabase.rpc("chat_with", { p_pseudo: pseudo });
+  return ((data as ChatMsg[]) ?? []).reverse();
+}
+export async function sendMessage(to: string, body: string, dishId?: string | null) {
+  if (!supabase) return false;
+  const { error } = await supabase.from("messages").insert({ recipient_id: to, body, dish_id: dishId ?? null });
+  return !error;
+}
+export async function unreadCount() {
+  if (!supabase) return 0;
+  const { data } = await supabase.rpc("unread_count");
+  return typeof data === "number" ? data : 0;
+}
