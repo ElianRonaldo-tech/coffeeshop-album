@@ -1,43 +1,99 @@
-import shopsJson from "@/data/shops.json";
-import productsJson from "@/data/products.json";
+import { useEffect, useState } from "react";
+import dishesJson from "@/data/dishes.json";
 
 export type Rarity = "common" | "rare" | "legendary";
 export type Tier = Rarity | "gold";
-export type Category = "weed" | "hash" | "preroll" | "edible" | "extract" | "cbd" | "other";
-export const CATEGORIES: Category[] = ["weed", "hash", "preroll", "edible", "extract", "cbd", "other"];
-export type Shop = {
-  id: string; slug: string; name: string; district: string | null; address: string | null;
-  hours: string | null; website: string | null; phone: string | null; menuDate: string | null;
-  reliability: string; lat: number; lng: number; productCount: number; logo?: string | null;
-  status: "active" | "check"; formerName: string | null; range: "gold" | "standard" | "budget" | null; medianWeed: number | null;
+
+export type PlaceCat =
+  | "burger" | "kebab" | "tacos" | "pizza" | "friterie" | "poulet" | "sandwich" | "asiatique" | "oriental"
+  | "pates" | "healthy" | "sucre" | "autre" | "restaurant" | "boulangerie" | "glacier";
+export const PLACE_CATS: PlaceCat[] = [
+  "burger", "kebab", "tacos", "pizza", "friterie", "poulet", "sandwich", "asiatique", "oriental", "pates",
+  "healthy", "sucre", "autre", "restaurant", "boulangerie", "glacier",
+];
+
+/** Un lieu de la métropole lilloise (données OpenStreetMap + presse). */
+export type Place = {
+  id: string; n: string; s: "fast_food" | "restaurant" | "boulangerie" | "glacier"; c: PlaceCat;
+  lat: number; lng: number; v: string; ch?: string; a?: string; cp?: string; q?: string;
+  w?: string; t?: string; h?: string; halal?: 1; veg?: 1; pop?: 1; chk?: 1;
 };
-export type Product = {
-  id: string; slug: string; shopId: string; name: string; strain: string; category: Category; gold: boolean;
-  type: "indica" | "sativa" | "hybrid" | null; price: string | null; pricePerGram: number | null;
-  priceBand: string | null; priceEst: number | null; thc: number | null; brand: string | null; description: string | null;
-  menuDate: string | null; toCheck: boolean; rarity: Rarity; shopsWithStrain: number;
+
+/** Une carte « plat @ resto ». */
+export type Dish = {
+  id: string; placeId: string; name: string; category: string; price: number | null;
+  description: string | null; source: string | null; date: string | null;
+  kind: "menu" | "signature" | "chain"; rarity: Rarity; gold: boolean;
 };
 
-export const shops = shopsJson as Shop[];
-export const products = productsJson as unknown as Product[];
-export const shopById = new Map(shops.map((s) => [s.id, s]));
-export const shopBySlug = new Map(shops.map((s) => [s.slug, s]));
-export const productById = new Map(products.map((p) => [p.id, p]));
-export const productsByShop = (shopId: string) => products.filter((p) => p.shopId === shopId);
+type RawDish = { id: string; place: string; n: string; c: string; price: number | null; d: string | null; src: string; date: string | null; kind: "menu" | "signature" };
+type RawChain = { id: string; chain: string; n: string; c: string; price: number | null; src: string; date: string | null };
+const raw = dishesJson as { dishes: RawDish[]; chains: RawChain[] };
 
-export const cardNumber = (p: Product) => "#" + p.id.replace("F-", "");
-export const tierOf = (p: Product): Tier => (p.gold ? "gold" : p.rarity);
-export const tierRank: Record<Tier, number> = { gold: 0, legendary: 1, rare: 2, common: 3 };
-export const byTier = (a: Product, b: Product) => tierRank[tierOf(a)] - tierRank[tierOf(b)] || (b.priceEst ?? b.pricePerGram ?? 0) - (a.priceEst ?? a.pricePerGram ?? 0) || a.name.localeCompare(b.name);
+const rarityOf = (kind: Dish["kind"]): Rarity => (kind === "chain" ? "common" : kind === "signature" ? "legendary" : "rare");
+const fromRaw = (d: RawDish): Dish => ({
+  id: d.id, placeId: d.place, name: d.n, category: d.c, price: d.price, description: d.d, source: d.src, date: d.date,
+  kind: d.kind, rarity: rarityOf(d.kind), gold: false,
+});
+const fromChain = (c: RawChain, placeId: string): Dish => ({
+  id: `${c.id}.${placeId}`, placeId, name: c.n, category: c.c, price: c.price, description: null, source: c.src, date: c.date,
+  kind: "chain", rarity: "common", gold: false,
+});
 
-export function shortDistrict(d: string | null) {
-  if (!d) return "";
-  const m = d.match(/\(([^)]+)\)/);
-  return (m ? m[1] : d).split("/")[0];
+const ownDishes = raw.dishes.map(fromRaw);
+const ownById = new Map(ownDishes.map((d) => [d.id, d]));
+const chainById = new Map(raw.chains.map((c) => [c.id, c]));
+const chainsWithMenu = new Set(raw.chains.map((c) => c.chain));
+
+export function dishesForPlace(p: Place): Dish[] {
+  const own = ownDishes.filter((d) => d.placeId === p.id);
+  const chain = p.ch && chainsWithMenu.has(p.ch) ? raw.chains.filter((c) => c.chain === p.ch).map((c) => fromChain(c, p.id)) : [];
+  return [...own, ...chain].sort(byTier);
 }
 
-export function priceLabel(p: Product) {
-  if (p.pricePerGram) return `${p.pricePerGram.toFixed(2).replace(".", ",").replace(",00", "")} €/g`;
-  if (p.priceBand) return (p.priceBand.startsWith(">") ? "> " + p.priceBand.slice(1) : p.priceBand).replace(".", ",") + " €/g";
-  return p.price ?? "–";
+export function dishById(id: string): Dish | null {
+  const own = ownById.get(id);
+  if (own) return own;
+  const dot = id.indexOf(".");
+  if (dot < 0) return null;
+  const c = chainById.get(id.slice(0, dot));
+  return c ? fromChain(c, id.slice(dot + 1)) : null;
+}
+
+/** Tous les plats connus (les plats de chaîne sont déclinés dans chaque resto de la chaîne). */
+export function allDishes(places: Place[]): Dish[] {
+  const out = [...ownDishes];
+  for (const p of places) if (p.ch && chainsWithMenu.has(p.ch)) for (const c of raw.chains) if (c.chain === p.ch) out.push(fromChain(c, p.id));
+  return out;
+}
+
+export const tierOf = (d: Dish): Tier => (d.gold ? "gold" : d.rarity);
+export const tierRank: Record<Tier, number> = { gold: 0, legendary: 1, rare: 2, common: 3 };
+export const byTier = (a: Dish, b: Dish) => tierRank[tierOf(a)] - tierRank[tierOf(b)] || (b.price ?? 0) - (a.price ?? 0) || a.name.localeCompare(b.name);
+export const cardNumber = (d: Dish) => "#" + d.id.split(".")[0].replace(/^[A-Z]+-0*/, "");
+export const priceLabel = (d: Dish) => (d.price != null ? `${d.price.toFixed(2).replace(".", ",").replace(",00", "")} €` : "–");
+export const placeArea = (p: Place) => (p.v === "Lille" && p.q ? p.q : p.v);
+
+// Chargement des lieux (fichier séparé, ~125 Ko compressé), une seule fois par session.
+type PlaceData = { list: Place[]; byId: Map<string, Place> };
+let cache: PlaceData | null = null;
+let pending: Promise<PlaceData> | null = null;
+function loadPlaces(): Promise<PlaceData> {
+  if (cache) return Promise.resolve(cache);
+  pending ??= fetch("/data/places.json").then((r) => r.json()).then((list: Place[]) => {
+    const d: PlaceData = { list, byId: new Map(list.map((p) => [p.id, p])) };
+    cache = d;
+    return d;
+  });
+  return pending;
+}
+export function usePlaces() {
+  const [data, setData] = useState<PlaceData | null>(cache);
+  useEffect(() => { if (!data) loadPlaces().then(setData); }, [data]);
+  return data;
+}
+
+export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const r = Math.PI / 180, x = (b.lng - a.lng) * r * Math.cos(((a.lat + b.lat) / 2) * r), y = (b.lat - a.lat) * r;
+  return Math.sqrt(x * x + y * y) * 6371;
 }

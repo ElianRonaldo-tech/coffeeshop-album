@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-// Le prototype marche même sans base de données : la carte et les fiches restent visibles.
+// L'app marche même sans base de données : la carte et les fiches restent visibles.
 export const supabase: SupabaseClient | null = url && key ? createClient(url, key) : null;
 
 export type Tasting = {
@@ -17,6 +17,5 @@ export type PublicReview = {
 };
 export type Profile = {
   id: string; pseudo: string; avatar: unknown; bio: string | null; home_city: string | null; country: string | null;
-  favorite_type: "indica" | "sativa" | "hybrid" | "all" | null; favorite_form: string | null;
-  experience: "curious" | "regular" | "connoisseur" | null; album_public: boolean; created_at: string;
+  album_public: boolean; created_at: string;
 };

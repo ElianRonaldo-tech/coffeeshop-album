@@ -8,13 +8,13 @@ import { APP_NAME } from "@/config/brand";
 import { Avatar } from "@/components/avatar/Avatar";
 import { normalizeAvatar } from "@/components/avatar/options";
 import { ProfileChips, MemberSince } from "@/components/ProfileBits";
-import { productById } from "@/lib/data";
+import { dishById } from "@/lib/data";
 
 export default function ProfilePage() {
   const { t, lang, setLang, session, profile, tastings } = useApp();
   const stats = useMemo(() => {
-    const ps = [...tastings.values()].map((x) => productById.get(x.product_id)).filter(Boolean);
-    return { cards: ps.length, shops: new Set(ps.map((p) => p!.shopId)).size, gold: ps.filter((p) => p!.gold).length, reviews: [...tastings.values()].filter((x) => x.review_public).length };
+    const ps = [...tastings.values()].map((x) => dishById(x.product_id)).filter(Boolean);
+    return { cards: ps.length, places: new Set(ps.map((p) => p!.placeId)).size, legendary: ps.filter((p) => p!.rarity === "legendary").length, reviews: [...tastings.values()].filter((x) => x.review_public).length };
   }, [tastings]);
 
   return (
@@ -26,7 +26,7 @@ export default function ProfilePage() {
             <Avatar config={normalizeAvatar(profile?.avatar)} size={120} title={profile?.pseudo} />
             <div>
               <div className="font-display text-2xl font-bold">{profile?.pseudo ?? "…"}</div>
-              <span className="text-xs text-leaf-soft">{fmt(t.explorerLevel, { n: 1 + Math.floor(stats.cards / 5) })}</span>
+              <span className="text-xs text-leaf-soft">{fmt(t.eaterLevel, { n: 1 + Math.floor(stats.cards / 5) })}</span>
             </div>
             {profile?.bio && <p className="whitespace-pre-line text-sm">{profile.bio}</p>}
             {profile && <ProfileChips p={profile} />}
@@ -37,7 +37,7 @@ export default function ProfilePage() {
             </Link>
           </section>
           <dl className="grid grid-cols-4 gap-2 text-center">
-            {[[t.cards, stats.cards], ["Shops", stats.shops], [t.gold, stats.gold], [t.reviews, stats.reviews]].map(([k, v]) => (
+            {[[t.cards, stats.cards], [t.placesShort, stats.places], [t.legendary, stats.legendary], [t.reviews, stats.reviews]].map(([k, v]) => (
               <div key={String(k)} className="rounded-2xl border border-line bg-night-2 p-3">
                 <dd className="font-display text-xl font-bold">{v}</dd><dt className="text-[11px] capitalize text-mute">{k}</dt>
               </div>

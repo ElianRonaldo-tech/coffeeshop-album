@@ -8,20 +8,21 @@ import { normalizeAvatar } from "@/components/avatar/options";
 import { ProfileChips, MemberSince } from "@/components/ProfileBits";
 import { BackLink } from "@/components/BackLink";
 import { MiniCard } from "@/components/GameCard";
-import { productById, byTier, type Product } from "@/lib/data";
+import { dishById, byTier, usePlaces, type Dish } from "@/lib/data";
 import { fmt } from "@/lib/i18n";
 
 export function PublicProfile() {
   const { t } = useApp();
   const pseudo = useSearchParams().get("p") ?? "";
   const [p, setP] = useState<Profile | null | undefined>(undefined);
-  const [cards, setCards] = useState<Product[]>([]);
+  const [cards, setCards] = useState<Dish[]>([]);
+  const data = usePlaces();
 
   useEffect(() => {
     if (!supabase || !pseudo) { setP(null); return; }
     supabase.from("profiles").select("*").ilike("pseudo", pseudo).maybeSingle().then(({ data }) => setP((data as Profile) ?? null));
     supabase.rpc("get_public_album", { p_pseudo: pseudo }).then(({ data }) =>
-      setCards(((data as { product_id: string }[]) ?? []).map((r) => productById.get(r.product_id)).filter(Boolean).sort(byTier as never) as Product[]));
+      setCards(((data as { product_id: string }[]) ?? []).map((r) => dishById(r.product_id)).filter(Boolean).sort(byTier as never) as Dish[]));
   }, [pseudo]);
 
   if (p === undefined) return <div className="p-8" />;
@@ -39,9 +40,9 @@ export function PublicProfile() {
           </section>
           <section className="flex flex-col gap-2.5">
             <h2 className="flex items-baseline justify-between font-display text-lg font-bold">{t.publicAlbum}
-              {p.album_public && <span className="font-mono text-xs font-normal text-mute">{fmt(t.albumStats, { cards: cards.length, shops: new Set(cards.map((c) => c.shopId)).size })}</span>}</h2>
+              {p.album_public && <span className="font-mono text-xs font-normal text-mute">{fmt(t.albumStats, { cards: cards.length, places: new Set(cards.map((c) => c.placeId)).size })}</span>}</h2>
             {p.album_public ? (
-              <div className="grid grid-cols-3 gap-2.5">{cards.map((c) => <MiniCard key={c.id} p={c} showShop />)}</div>
+              <div className="grid grid-cols-3 gap-2.5">{cards.map((c) => <MiniCard key={c.id} d={c} place={data?.byId.get(c.placeId)} showPlace />)}</div>
             ) : <p className="text-sm text-mute">{t.privateAlbum}</p>}
           </section>
         </>

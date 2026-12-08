@@ -2,28 +2,13 @@
 import { useEffect, useState } from "react";
 import { useApp } from "@/components/Providers";
 import { supabase } from "@/lib/supabase";
+import { StarsInput } from "@/components/Stars";
 
-function Rating({ label, value, onChange }: { label: string; value: number; onChange: (n: number) => void }) {
-  return (
-    <fieldset className="flex items-center justify-between gap-3">
-      <legend className="sr-only">{label}</legend>
-      <span className="w-16 text-sm text-mute" aria-hidden="true">{label}</span>
-      <div className="flex gap-1.5">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" onClick={() => onChange(n === value ? 0 : n)} aria-label={`${label} ${n}/5`} aria-pressed={n <= value}
-            className={`h-11 w-11 rounded-full border font-mono text-sm transition ${n <= value ? "border-leaf bg-leaf/20 text-leaf-soft shadow-[0_0_10px_rgba(110,224,160,0.35)]" : "border-line-2 text-dim"}`}>{n}</button>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-export function TastingForm({ productId, onSaved }: { productId: string; onSaved: () => void }) {
+export function TastingForm({ dishId, onSaved }: { dishId: string; onSaved: () => void }) {
   const { t, session, tastings, refreshTastings } = useApp();
-  const existing = tastings.get(productId);
+  const existing = tastings.get(dishId);
   const [open, setOpen] = useState(false);
   const [taste, setTaste] = useState(0);
-  const [effect, setEffect] = useState(0);
   const [note, setNote] = useState("");
   const [review, setReview] = useState("");
   const [anon, setAnon] = useState(false);
@@ -31,7 +16,7 @@ export function TastingForm({ productId, onSaved }: { productId: string; onSaved
   const [msg, setMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    setTaste(existing?.taste ?? 0); setEffect(existing?.effect ?? 0);
+    setTaste(existing?.taste ?? 0);
     setNote(existing?.private_note ?? ""); setReview(existing?.review ?? ""); setAnon(existing?.anonymous ?? false);
   }, [existing]);
 
@@ -41,8 +26,8 @@ export function TastingForm({ productId, onSaved }: { productId: string; onSaved
     e.preventDefault();
     setBusy(true); setMsg(null);
     const row = {
-      user_id: session!.user.id, product_id: productId,
-      taste: taste || null, effect: effect || null,
+      user_id: session!.user.id, product_id: dishId,
+      taste: taste || null,
       private_note: note.trim() || null, review: review.trim() || null,
       review_public: !!review.trim(), anonymous: anon,
     };
@@ -66,7 +51,7 @@ export function TastingForm({ productId, onSaved }: { productId: string; onSaved
       <div className="flex flex-col gap-2">
         {msg && <div role="status" className="rounded-2xl border border-leaf/30 bg-leaf/10 p-3 text-center text-sm">{msg}</div>}
         <button onClick={() => setOpen(true)}
-          className={`min-h-12 rounded-full px-5 font-semibold ${existing ? "border border-line-2 text-ink" : "bg-leaf-soft text-night shadow-[0_0_20px_rgba(110,224,160,0.35)]"}`}>
+          className={`min-h-12 rounded-full px-5 font-semibold ${existing ? "border border-line-2 text-ink" : "bg-leaf-soft text-night shadow-[0_0_20px_rgba(224,69,58,0.35)]"}`}>
           {existing ? t.editMyCard : t.addToAlbum}
         </button>
       </div>
@@ -76,8 +61,8 @@ export function TastingForm({ productId, onSaved }: { productId: string; onSaved
   return (
     <form onSubmit={save} className="flex flex-col gap-4 rounded-2xl border border-line-2 bg-panel p-4">
       <h2 className="font-display text-lg font-bold">{t.yourRating}</h2>
-      <Rating label={t.taste} value={taste} onChange={setTaste} />
-      <Rating label={t.effect} value={effect} onChange={setEffect} />
+      {/* Demi-étoiles activées à l'étape 2 (nouvelle base des repas). */}
+      <StarsInput label={t.dishRating} value={taste} onChange={setTaste} half={false} />
       <label className="flex flex-col gap-1.5 text-sm">
         <span className="text-mute">{t.privateNote}</span>
         <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t.privateNotePh} rows={2} maxLength={1000}

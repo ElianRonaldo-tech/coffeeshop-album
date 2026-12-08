@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
-/* Palette crème & violet. Les noms restent ceux du prototype :
-   night = fond crème, ink = texte violet foncé, leaf = violet principal, neon = orchidée. */
+/* Palette rouge & crème (provisoire, en attendant l'identité visuelle). Les noms restent ceux du prototype :
+   night = fond crème, ink = texte brun foncé, leaf = rouge principal, neon = orange chaud. */
 @theme inline {
-  --color-night: #f6efe4;
-  --color-night-2: #fffaf2;
-  --color-panel: #fbf5ec;
-  --color-line: #e6dac8;
-  --color-line-2: #d6c7b0;
-  --color-ink: #2b2140;
-  --color-mute: #685d7c;
-  --color-dim: #8f849f;
-  --color-leaf: #7b5cfa;
-  --color-leaf-soft: #6243e0;
-  --color-neon: #b25bd6;
-  --color-neon-soft: #8e3cb0;
+  --color-night: #fbf3e6;
+  --color-night-2: #fffaf3;
+  --color-panel: #fdf6ec;
+  --color-line: #eddcc6;
+  --color-line-2: #dfc8ab;
+  --color-ink: #2b1a16;
+  --color-mute: #6f5a50;
+  --color-dim: #98847a;
+  --color-leaf: #e0453a;
+  --color-leaf-soft: #c22f25;
+  --color-neon: #f08a3c;
+  --color-neon-soft: #b5561a;
   --color-gold: #c9a24a;
   --color-gold-ink: #7a5a12;
   --font-sans: var(--font-inter);
@@ -22,28 +22,28 @@
   --font-mono: var(--font-jetbrains);
 }
 
-html, body { background: #f6efe4; color: #2b2140; }
+html, body { background: #fbf3e6; color: #2b1a16; }
 body {
   font-family: var(--font-inter), system-ui, sans-serif;
   background:
-    radial-gradient(ellipse 70% 30% at 50% 0%, rgba(123,92,250,0.10), transparent 70%),
-    #f6efe4;
+    radial-gradient(ellipse 70% 30% at 50% 0%, rgba(224,69,58,0.10), transparent 70%),
+    #fbf3e6;
   background-attachment: fixed;
 }
 a { -webkit-tap-highlight-color: transparent; }
 
 /* Cartes : commune, rare, légendaire, gold */
-.card-common { background: linear-gradient(170deg, #fffaf2, #f3e9da); border: 1px solid #d6c7b0; box-shadow: 0 2px 10px rgba(43,33,64,0.06); }
-.card-rare { background: linear-gradient(170deg, #f7f1ff, #ece2fb); border: 1px solid rgba(123,92,250,0.55); box-shadow: 0 0 18px rgba(123,92,250,0.18); }
-.card-legendary { background: linear-gradient(170deg, #3a2a5c, #231a38); border: 1px solid rgba(178,91,214,0.8); box-shadow: 0 0 24px rgba(123,92,250,0.35); color: #f6efe4; }
-.card-legendary .text-mute, .card-legendary .text-dim { color: #cfc3e6; }
+.card-common { background: linear-gradient(170deg, #fffaf3, #f6e8d6); border: 1px solid #dfc8ab; box-shadow: 0 2px 10px rgba(43,26,22,0.06); }
+.card-rare { background: linear-gradient(170deg, #fff4ee, #fbe2d8); border: 1px solid rgba(224,69,58,0.55); box-shadow: 0 0 18px rgba(224,69,58,0.16); }
+.card-legendary { background: linear-gradient(170deg, #6a1f1a, #3a100d); border: 1px solid rgba(240,138,60,0.85); box-shadow: 0 0 24px rgba(224,69,58,0.35); color: #fbf3e6; }
+.card-legendary .text-mute, .card-legendary .text-dim { color: #f0d6c8; }
 .card-gold { background: linear-gradient(160deg, #fff6dc, #f1dca0 55%, #e2c271); border: 1px solid #c9a24a; box-shadow: 0 0 22px rgba(201,162,74,0.4), inset 0 0 18px rgba(255,255,255,0.4); }
 .card-gold .text-mute { color: #6b5326; }
-.card-art { background: rgba(43,33,64,0.05); }
+.card-art { background: rgba(43,26,22,0.05); }
 .card-legendary .card-art { background: rgba(0,0,0,0.25); }
 .card-gold .card-art { background: rgba(255,255,255,0.35); }
 .card-locked { filter: saturate(0.7); opacity: 0.82; }
 
-.maplibregl-popup-content { background: #fffaf2 !important; color: #2b2140; border: 1px solid #d6c7b0; border-radius: 14px !important; }
-.maplibregl-ctrl-attrib { background: rgba(246,239,228,0.8) !important; color: #685d7c; }
-.maplibregl-ctrl-attrib a { color: #685d7c !important; }
+.maplibregl-popup-content { background: #fffaf2 !important; color: #2b1a16; border: 1px solid #dfc8ab; border-radius: 14px !important; }
+.maplibregl-ctrl-attrib { background: rgba(251,243,230,0.8) !important; color: #6f5a50; }
+.maplibregl-ctrl-attrib a { color: #6f5a50 !important; }

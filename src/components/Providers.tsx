@@ -20,11 +20,11 @@ function detectLang(): Lang {
   const saved = localStorage.getItem("lang") as Lang | null;
   if (saved && saved in DICTS) return saved;
   const nav = navigator.language.slice(0, 2);
-  return nav === "fr" || nav === "nl" ? nav : "en";
+  return nav === "en" || nav === "nl" ? nav : "fr";
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("en");
+  const [lang, setLangState] = useState<Lang>("fr");
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [authReady, setAuthReady] = useState(!supabase);

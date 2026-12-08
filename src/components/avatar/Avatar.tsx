@@ -4,7 +4,7 @@ import {
   FACE, HAIR, EYES, BROWS, NOSE, MOUTH, FACIAL_HAIR, GLASSES, HEADWEAR, EARRINGS, PIERCING, MARKS, OUTFIT, NECK,
 } from "./options";
 
-const INK = "#2b2140";
+const INK = "#2b1a16";
 
 function shade(hex: string, amt: number) {
   const n = parseInt(hex.slice(1), 16);
@@ -145,8 +145,8 @@ function Glasses({ style }: { style: string }) {
     case "aviator": return <g><path d="M72 87 L96 87 Q96 104 84 104 Q72 104 72 87Z" fill="#c9a24a" fillOpacity="0.35" stroke="#7a5a12" strokeWidth="1.8" /><path d="M104 87 L128 87 Q128 104 116 104 Q104 104 104 87Z" fill="#c9a24a" fillOpacity="0.35" stroke="#7a5a12" strokeWidth="1.8" /><path d="M96 89 L104 89" stroke="#7a5a12" strokeWidth="1.8" /></g>;
     case "sunglasses": return <g><rect x="71" y="85" width="25" height="15" rx="6" fill={INK} /><rect x="104" y="85" width="25" height="15" rx="6" fill={INK} /><path d="M96 90 L104 90" stroke={INK} strokeWidth="2.4" /></g>;
     case "cateye": return <g><path d="M70 86 Q84 82 96 88 Q94 102 83 101 Q72 100 70 86Z" {...f} /><path d="M130 86 Q116 82 104 88 Q106 102 117 101 Q128 100 130 86Z" {...f} />{bridge}</g>;
-    case "tinted": return <g><circle cx="84" cy="93" r="10.5" fill="#7b5cfa" fillOpacity="0.35" stroke={INK} strokeWidth="2" /><circle cx="116" cy="93" r="10.5" fill="#7b5cfa" fillOpacity="0.35" stroke={INK} strokeWidth="2" />{bridge}</g>;
-    case "visor": return <rect x="66" y="85" width="68" height="15" rx="7.5" fill="#b25bd6" fillOpacity="0.75" stroke={INK} strokeWidth="1.5" />;
+    case "tinted": return <g><circle cx="84" cy="93" r="10.5" fill="#e0453a" fillOpacity="0.35" stroke={INK} strokeWidth="2" /><circle cx="116" cy="93" r="10.5" fill="#e0453a" fillOpacity="0.35" stroke={INK} strokeWidth="2" />{bridge}</g>;
+    case "visor": return <rect x="66" y="85" width="68" height="15" rx="7.5" fill="#f08a3c" fillOpacity="0.75" stroke={INK} strokeWidth="1.5" />;
     default: return null;
   }
 }
@@ -171,9 +171,9 @@ function Outfit({ style, c, skin }: { style: string; c: string; skin: string }) 
   const body = <path d="M28 204 C30 170 56 152 100 152 C144 152 170 170 172 204Z" fill={c} />;
   switch (style) {
     case "hoodie": return <g>{body}<path d="M68 158 C70 140 130 140 132 158 C122 150 78 150 68 158Z" fill={d} /><path d="M92 160 L90 182 M108 160 L110 182" stroke={shade(c, 0.25)} strokeWidth="2" /></g>;
-    case "jacket": return <g>{body}<path d="M84 152 L100 186 L116 152Z" fill="#f6efe4" /><path d="M78 152 L100 190 L86 204 L64 160Z M122 152 L100 190 L114 204 L136 160Z" fill={d} /></g>;
+    case "jacket": return <g>{body}<path d="M84 152 L100 186 L116 152Z" fill="#fbf3e6" /><path d="M78 152 L100 190 L86 204 L64 160Z M122 152 L100 190 L114 204 L136 160Z" fill={d} /></g>;
     case "turtleneck": return <g>{body}<rect x="83" y="134" width="34" height="26" rx="9" fill={d} /></g>;
-    case "shirt": return <g>{body}<path d="M86 150 L100 166 L92 172 L80 156Z M114 150 L100 166 L108 172 L120 156Z" fill="#fffaf2" /><circle cx="100" cy="178" r="1.8" fill={d} /><circle cx="100" cy="190" r="1.8" fill={d} /></g>;
+    case "shirt": return <g>{body}<path d="M86 150 L100 166 L92 172 L80 156Z M114 150 L100 166 L108 172 L120 156Z" fill="#fffaf3" /><circle cx="100" cy="178" r="1.8" fill={d} /><circle cx="100" cy="190" r="1.8" fill={d} /></g>;
     case "tank": return <g><path d="M28 204 C30 170 56 152 100 152 C144 152 170 170 172 204Z" fill={skin} /><path d="M70 160 L76 158 Q100 180 124 158 L130 160 L140 204 L60 204Z" fill={c} /></g>;
     case "puffer": return <g>{body}<path d="M40 176 Q100 168 160 176 M34 192 Q100 184 166 192" stroke={d} strokeWidth="3" fill="none" /><rect x="84" y="140" width="32" height="18" rx="8" fill={c} /></g>;
     case "vneck": return <g>{body}<path d="M86 152 L100 174 L114 152Z" fill={skin} /></g>;
@@ -184,9 +184,9 @@ function Outfit({ style, c, skin }: { style: string; c: string; skin: string }) 
 function Neckwear({ style }: { style: string }) {
   switch (style) {
     case "chain": return <path d="M86 154 Q100 172 114 154" stroke="#c9a24a" strokeWidth="2.4" fill="none" strokeDasharray="3 1.5" />;
-    case "pendant": return <g><path d="M86 154 Q100 170 114 154" stroke="#c9a24a" strokeWidth="1.6" fill="none" /><circle cx="100" cy="168" r="4" fill="#7b5cfa" stroke="#c9a24a" strokeWidth="1.4" /></g>;
-    case "pearls": return <g fill="#fffaf2" stroke="#d6c7b0" strokeWidth="0.6">{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const t = i / 8; return <circle key={i} cx={86 + 28 * t} cy={154 + 14 * Math.sin(Math.PI * t)} r="2.3" />; })}</g>;
-    case "scarf": return <path d="M78 146 Q100 160 122 146 L126 156 Q100 172 74 156Z M110 160 L116 190 L106 190 L102 162Z" fill="#b25bd6" />;
+    case "pendant": return <g><path d="M86 154 Q100 170 114 154" stroke="#c9a24a" strokeWidth="1.6" fill="none" /><circle cx="100" cy="168" r="4" fill="#e0453a" stroke="#c9a24a" strokeWidth="1.4" /></g>;
+    case "pearls": return <g fill="#fffaf3" stroke="#d6c7b0" strokeWidth="0.6">{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => { const t = i / 8; return <circle key={i} cx={86 + 28 * t} cy={154 + 14 * Math.sin(Math.PI * t)} r="2.3" />; })}</g>;
+    case "scarf": return <path d="M78 146 Q100 160 122 146 L126 156 Q100 172 74 156Z M110 160 L116 190 L106 190 L102 162Z" fill="#f08a3c" />;
     default: return null;
   }
 }

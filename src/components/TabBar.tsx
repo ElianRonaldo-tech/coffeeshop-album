@@ -14,8 +14,8 @@ export function TabBar() {
   const { t } = useApp();
   const path = usePathname();
   const tabs = [
-    { href: "/", label: t.tabExplore, icon: icons.explore, active: path === "/" || path.startsWith("/shop") },
-    { href: "/album", label: t.tabAlbum, icon: icons.album, active: path.startsWith("/album") },
+    { href: "/", label: t.tabExplore, icon: icons.explore, active: path === "/" || path.startsWith("/resto") },
+    { href: "/album", label: t.tabAlbum, icon: icons.album, active: path.startsWith("/album") || path.startsWith("/plat") },
     { href: "/add", label: t.tabAdd, icon: icons.add, active: path.startsWith("/add") },
     { href: "/profile", label: t.tabProfile, icon: icons.profile, active: path.startsWith("/profile") || path.startsWith("/login") },
   ];

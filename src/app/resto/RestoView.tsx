@@ -1,0 +1,89 @@
+"use client";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { usePlaces, dishesForPlace, placeArea } from "@/lib/data";
+import { useApp } from "@/components/Providers";
+import { MiniCard, catLabel } from "@/components/GameCard";
+import { PlaceStamp } from "@/components/Art";
+import { BackLink } from "@/components/BackLink";
+
+export function RestoView() {
+  const { t, tastings } = useApp();
+  const id = useSearchParams().get("id") ?? "";
+  const data = usePlaces();
+  const place = data?.byId.get(id) ?? null;
+  const all = useMemo(() => (place ? dishesForPlace(place) : []), [place]);
+  const [f, setF] = useState("all");
+
+  if (!data) return <div className="p-8 text-mute">…</div>;
+  if (!place) return <div className="flex flex-col gap-4 px-4 pt-6"><BackLink /><p className="text-mute">{t.placeNotFound}</p></div>;
+
+  const owned = all.filter((d) => tastings.has(d.id)).length;
+  const LAST = ["accompagnement", "frites", "sauce", "boisson", "dessert", "menu_enfant"];
+  const cats = [...new Set(all.map((d) => d.category))].sort((x, y) =>
+    (LAST.indexOf(x) - LAST.indexOf(y)) || all.filter((d) => d.category === y).length - all.filter((d) => d.category === x).length);
+  const sections = f === "all" ? cats.map((c) => ({ key: c, title: catLabel(c, t), items: all.filter((d) => d.category === c) }))
+    : [{ key: f, title: "", items: all.filter((d) => d.category === f) }];
+  const addr = [place.a, place.cp, place.v].filter(Boolean).join(", ");
+  const badges = [place.pop && `★ ${t.popular}`, place.ch && t.chain, place.halal && t.halal, place.veg && t.veggie].filter(Boolean) as string[];
+
+  return (
+    <div className="flex flex-col gap-5 px-4 pt-[max(1rem,env(safe-area-inset-top))]">
+      <BackLink />
+      <header className="flex items-start gap-4">
+        <PlaceStamp place={place} size={76} />
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-3xl font-bold leading-tight">{place.n}</h1>
+          <p className="text-sm text-mute">{catLabel(place.c, t)} · {placeArea(place)}</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {badges.map((b) => <span key={b} className={`rounded-full px-2.5 py-1 text-[11px] ${b.startsWith("★") ? "bg-gold font-semibold text-ink" : "border border-line-2 text-mute"}`}>{b}</span>)}
+          </div>
+        </div>
+      </header>
+
+      {place.chk && <p className="rounded-2xl border border-dashed border-neon/50 p-3 text-sm text-neon-soft">{t.placeCheck}</p>}
+      <dl className="grid grid-cols-1 gap-2 rounded-2xl border border-line bg-night-2 p-4 text-sm">
+        {addr && (<div className="flex gap-3"><dt className="w-24 shrink-0 text-mute">{t.address}</dt><dd>
+          <a className="text-leaf-soft underline-offset-2 hover:underline" target="_blank" rel="noreferrer"
+            href={`https://www.openstreetmap.org/?mlat=${place.lat}&mlon=${place.lng}#map=19/${place.lat}/${place.lng}`}>{addr}</a></dd></div>)}
+        {place.h && (<div className="flex gap-3"><dt className="w-24 shrink-0 text-mute">{t.hours}</dt><dd className="break-words">{place.h}</dd></div>)}
+        {place.t && (<div className="flex gap-3"><dt className="w-24 shrink-0 text-mute">{t.phone}</dt><dd><a className="text-leaf-soft" href={`tel:${place.t.replace(/\s/g, "")}`}>{place.t}</a></dd></div>)}
+        {place.w && (<div className="flex gap-3"><dt className="w-24 shrink-0 text-mute">{t.website}</dt><dd className="truncate">
+          <a className="text-leaf-soft" target="_blank" rel="noreferrer" href={place.w.startsWith("http") ? place.w : `https://${place.w}`}>{place.w.replace(/^https?:\/\/(www\.)?/, "")}</a></dd></div>)}
+      </dl>
+
+      {all.length > 0 ? (
+        <>
+          <div className="flex flex-col gap-1.5">
+            <div className="flex justify-between text-sm"><span>{t.yourProgress}</span><span className="font-mono text-mute">{owned} / {all.length}</span></div>
+            <div className="h-1.5 rounded-full bg-ink/10"><div className="h-1.5 rounded-full bg-gradient-to-r from-leaf to-neon" style={{ width: `${Math.max(owned ? 4 : 0, (owned / all.length) * 100)}%` }} /></div>
+          </div>
+          {cats.length > 1 && (
+            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+              {[{ key: "all", label: t.all, n: all.length }, ...cats.map((c) => ({ key: c, label: catLabel(c, t), n: all.filter((d) => d.category === c).length }))].map((x) => (
+                <button key={x.key} onClick={() => setF(x.key)} aria-pressed={f === x.key}
+                  className={`min-h-10 shrink-0 rounded-full px-4 text-sm ${f === x.key ? "bg-leaf-soft font-semibold text-night" : "border border-line-2 text-mute"}`}>
+                  {x.label} <span className="font-mono text-[11px] opacity-70">{x.n}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {all.some((d) => d.kind === "chain") && <p className="-mt-2 text-xs text-mute">{t.chainMenuHint}</p>}
+          {sections.map((s) => (
+            <section key={s.key} className="flex flex-col gap-2.5">
+              {s.title && <h2 className="flex items-baseline justify-between font-display text-lg font-bold">{s.title}<span className="font-mono text-xs font-normal text-mute">{s.items.length}</span></h2>}
+              <div className="grid grid-cols-3 gap-2.5">{s.items.map((d) => <MiniCard key={d.id} d={d} />)}</div>
+            </section>
+          ))}
+        </>
+      ) : (
+        <div className="rounded-2xl border border-dashed border-line-2 p-5 text-center text-sm text-mute">
+          <p className="font-semibold text-ink">{t.noMenuTitle}</p>
+          <p className="mt-1">{t.noMenuBody}</p>
+        </div>
+      )}
+      <Link href="/" className="text-center text-sm text-leaf-soft">{t.backToMap}</Link>
+    </div>
+  );
+}

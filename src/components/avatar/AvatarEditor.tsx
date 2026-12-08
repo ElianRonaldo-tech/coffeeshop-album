@@ -31,7 +31,7 @@ export function AvatarEditor({ value, onChange }: { value: AvatarConfig; onChang
   return (
     <div className="flex flex-col gap-4">
       <div className="sticky top-0 z-10 -mx-4 flex flex-col items-center gap-3 bg-night/95 px-4 py-3 backdrop-blur">
-        <Avatar config={value} size={148} className="drop-shadow-[0_6px_18px_rgba(43,33,64,0.18)]" />
+        <Avatar config={value} size={148} className="drop-shadow-[0_6px_18px_rgba(43,26,22,0.18)]" />
         <button type="button" onClick={() => onChange(randomAvatar())}
           className="flex min-h-10 items-center gap-2 rounded-full border border-line-2 px-4 text-sm">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" /><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" /><circle cx="12" cy="12" r="1.2" fill="currentColor" /></svg>
