@@ -11,13 +11,15 @@ import { catLabel } from "@/components/GameCard";
 import { UserPic } from "@/components/UserPic";
 import { StarsView } from "@/components/Stars";
 import { useAlbumStats } from "@/components/useAlbumStats";
+import { useFriendsFavorites, useMyFavorites, HeartIcon, type FriendFav } from "@/lib/favorites";
+import { fmt } from "@/lib/i18n";
 
 const PlaceMap = dynamic(() => import("@/components/PlaceMap").then((m) => m.PlaceMap), {
   ssr: false, loading: () => <div className="h-full w-full bg-night-2" />,
 });
 
-type Filter = "all" | "fast_food" | "restaurant" | "boulangerie" | "pop" | PlaceCat;
-const QUICK: Filter[] = ["fast_food", "pop", "burger", "kebab", "tacos", "pizza", "friterie", "poulet", "sandwich", "asiatique", "restaurant", "boulangerie", "all"];
+type Filter = "all" | "fast_food" | "restaurant" | "boulangerie" | "pop" | "friends" | PlaceCat;
+const QUICK: Filter[] = ["fast_food", "friends", "pop", "burger", "kebab", "tacos", "pizza", "friterie", "poulet", "sandwich", "asiatique", "restaurant", "boulangerie", "all"];
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** Accueil : la carte en plein écran, la recherche en haut, ton profil en haut à droite. */
@@ -31,6 +33,9 @@ export function Explore() {
   const [searching, setSearching] = useState(false);
   const [q, setQ] = useState("");
   const router = useRouter();
+  const uid = session?.user.id;
+  const friendFavs = useFriendsFavorites(uid);
+  const { favs, toggle: toggleFav } = useMyFavorites(uid);
   useEffect(() => { if (!localStorage.getItem("welcome-seen")) router.replace("/bienvenue"); }, [router]);
 
   const visited = useMemo(() => {
@@ -41,7 +46,7 @@ export function Explore() {
   }, [tastings, dishesVersion]);
 
   const filtered = useMemo(() => (data ? data.list.filter((p) =>
-    f === "all" ? true : f === "fast_food" || f === "restaurant" ? p.s === f : f === "boulangerie" ? p.s === "boulangerie" || p.s === "glacier" : f === "pop" ? !!p.pop : p.c === f) : []), [data, f]);
+    f === "friends" ? !!friendFavs?.has(p.id) : f === "all" ? true : f === "fast_food" || f === "restaurant" ? p.s === f : f === "boulangerie" ? p.s === "boulangerie" || p.s === "glacier" : f === "pop" ? !!p.pop : p.c === f) : []), [data, f, friendFavs]);
 
   const results = useMemo(() => {
     const n = norm(q.trim());
@@ -52,7 +57,9 @@ export function Explore() {
   }, [data, q, pos]);
 
   const sel: Place | null = (selId && data?.byId.get(selId)) || null;
-  const chipLabel = (x: Filter) => x === "all" ? t.all : x === "fast_food" ? t.fastFoods : x === "restaurant" ? t.restaurants : x === "boulangerie" ? t.bakeries : x === "pop" ? `★ ${t.popular}` : catLabel(x, t);
+  const chipLabel = (x: Filter) => x === "all" ? t.all : x === "fast_food" ? t.fastFoods : x === "restaurant" ? t.restaurants : x === "boulangerie" ? t.bakeries : x === "pop" ? `★ ${t.popular}` : x === "friends" ? `❤ ${t.friendsRecos}` : catLabel(x, t);
+  const lovedBy = (ff: FriendFav) => fmt(t.lovedBy, { names: ff.pseudos.join(", ") }) + (ff.friends > ff.pseudos.length ? fmt(t.andMore, { n: ff.friends - ff.pseudos.length }) : "");
+  const selFav = sel ? friendFavs?.get(sel.id) : undefined;
 
   return (
     <div className="relative h-[calc(100dvh-3.75rem-env(safe-area-inset-bottom))] overflow-hidden">
@@ -87,6 +94,11 @@ export function Explore() {
               className={`min-h-9 shrink-0 rounded-full px-3.5 text-[13px] shadow-sm ${f === x ? "bg-leaf-soft font-semibold text-night" : "bg-night-2/95 text-ink"}`}>{chipLabel(x)}</button>
           ))}
         </div>
+        {f === "friends" && (!session || (friendFavs && friendFavs.size === 0)) && (
+          <p className="pointer-events-auto rounded-2xl bg-night-2/95 p-3 text-center text-xs text-mute shadow">
+            {!session ? <Link href="/login" className="text-leaf-soft">{t.friendsRecosLogin}</Link> : t.friendsRecosEmpty}
+          </p>
+        )}
       </div>
 
       {/* Autour de moi */}
@@ -103,7 +115,14 @@ export function Explore() {
           <Link href={`/resto?id=${encodeURIComponent(sel.id)}`} className="min-w-0 flex-1">
             <div className="truncate font-display text-lg font-bold">{sel.n}</div>
             <div className="truncate text-xs text-mute">{catLabel(sel.c, t)} · {placeArea(sel)}{pos ? ` · ${distanceKm(pos, sel).toFixed(1).replace(".", ",")} km` : ""}</div>
+            {selFav && <div className="truncate text-xs font-semibold text-leaf-soft">❤ {lovedBy(selFav)}</div>}
           </Link>
+          {session && (
+            <button onClick={() => toggleFav(sel.id)} aria-pressed={favs.has(sel.id)} aria-label={favs.has(sel.id) ? t.removeFavorite : t.addFavorite}
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-panel ring-1 ring-line active:scale-90">
+              <HeartIcon on={favs.has(sel.id)} />
+            </button>
+          )}
           <Link href={`/poster?place=${encodeURIComponent(sel.id)}`} aria-label={t.rateMealHere}
             className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-leaf-soft text-night">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>

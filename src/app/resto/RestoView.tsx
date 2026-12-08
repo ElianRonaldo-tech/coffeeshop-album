@@ -8,6 +8,7 @@ import { ReviewCard } from "@/components/Review";
 import { StarsView } from "@/components/Stars";
 import { fmt } from "@/lib/i18n";
 import { useApp } from "@/components/Providers";
+import { useFriendsFavorites, useMyFavorites, HeartIcon } from "@/lib/favorites";
 import { MiniCard, catLabel } from "@/components/GameCard";
 import { PlaceStamp } from "@/components/Art";
 import { BackLink } from "@/components/BackLink";
@@ -27,6 +28,9 @@ export function RestoView() {
     supabase.rpc("place_stats", { p_place_id: id }).then((r) => setStats(((r.data as never[]) ?? [])[0] ?? null));
     supabase.rpc("place_reviews", { p_place_id: id }).then((r) => setReviews((r.data as PlaceReview[]) ?? []));
   }, [id]);
+  const uid = session?.user.id;
+  const friendFav = useFriendsFavorites(uid)?.get(id);
+  const { favs, toggle: toggleFav } = useMyFavorites(uid);
 
   if (!data) return <div className="p-8 text-mute">…</div>;
   if (!place) return <div className="flex flex-col gap-4 px-4 pt-6"><BackLink /><p className="text-mute">{t.placeNotFound}</p></div>;
@@ -51,7 +55,14 @@ export function RestoView() {
           <div className="mt-2 flex flex-wrap gap-1.5">
             {badges.map((b) => <span key={b} className={`rounded-full px-2.5 py-1 text-[11px] ${b.startsWith("★") ? "bg-gold font-semibold text-ink" : "border border-line-2 text-mute"}`}>{b}</span>)}
           </div>
+          {friendFav && <p className="mt-2 text-sm font-semibold text-leaf-soft">❤ {fmt(t.lovedBy, { names: friendFav.pseudos.join(", ") })}{friendFav.friends > friendFav.pseudos.length ? fmt(t.andMore, { n: friendFav.friends - friendFav.pseudos.length }) : ""}</p>}
         </div>
+        {session && (
+          <button onClick={() => toggleFav(place.id)} aria-pressed={favs.has(place.id)} aria-label={favs.has(place.id) ? t.removeFavorite : t.addFavorite}
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-panel ring-1 ring-line active:scale-90">
+            <HeartIcon on={favs.has(place.id)} size={24} />
+          </button>
+        )}
       </header>
 
       {place.chk && <p className="rounded-2xl border border-dashed border-neon/50 p-3 text-sm text-neon-soft">{t.placeCheck}</p>}
