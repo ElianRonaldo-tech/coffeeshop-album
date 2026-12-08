@@ -8,7 +8,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (path.startsWith("/bienvenue")) return <>{children}</>;
   return (
     <>
-      <main className="mx-auto min-h-dvh max-w-xl pb-28">{children}</main>
+      <main className={path === "/" ? "mx-auto max-w-xl" : "mx-auto min-h-dvh max-w-xl pb-24"}>{children}</main>
       <TabBar />
     </>
   );

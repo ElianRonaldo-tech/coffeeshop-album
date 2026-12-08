@@ -1,33 +1,35 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { usePlaces, dishById, dishesForPlace, distanceKm, placeArea, type Place, type PlaceCat } from "@/lib/data";
+import { useRouter } from "next/navigation";
+import { usePlaces, dishById, distanceKm, placeArea, type Place, type PlaceCat } from "@/lib/data";
 import { useMyPosition } from "@/lib/geo";
 import { useApp } from "@/components/Providers";
-import { fmt } from "@/lib/i18n";
-import { APP_NAME } from "@/config/brand";
 import { PlaceStamp } from "@/components/Art";
 import { catLabel } from "@/components/GameCard";
+import { UserPic } from "@/components/UserPic";
+import { StarsView } from "@/components/Stars";
+import { useAlbumStats } from "@/components/useAlbumStats";
 
 const PlaceMap = dynamic(() => import("@/components/PlaceMap").then((m) => m.PlaceMap), {
   ssr: false, loading: () => <div className="h-full w-full bg-night-2" />,
 });
 
-type Filter = "fast_food" | "restaurant" | "boulangerie" | "pop" | PlaceCat;
-const QUICK: Filter[] = ["fast_food", "pop", "burger", "kebab", "tacos", "pizza", "friterie", "poulet", "sandwich", "asiatique", "oriental", "restaurant", "boulangerie"];
-const LIST_MAX = 60;
-
+type Filter = "all" | "fast_food" | "restaurant" | "boulangerie" | "pop" | PlaceCat;
+const QUICK: Filter[] = ["fast_food", "pop", "burger", "kebab", "tacos", "pizza", "friterie", "poulet", "sandwich", "asiatique", "restaurant", "boulangerie", "all"];
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
+/** Accueil : la carte en plein écran, la recherche en haut, ton profil en haut à droite. */
 export function Explore() {
-  const { t, tastings, dishesVersion } = useApp();
+  const { t, tastings, session, profile, dishesVersion } = useApp();
+  const stats = useAlbumStats();
   const data = usePlaces();
   const { pos, state: geo, ask } = useMyPosition();
-  const [q, setQ] = useState("");
   const [f, setF] = useState<Filter>("fast_food");
   const [selId, setSelId] = useState<string | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [q, setQ] = useState("");
   const router = useRouter();
   useEffect(() => { if (!localStorage.getItem("welcome-seen")) router.replace("/bienvenue"); }, [router]);
 
@@ -38,86 +40,99 @@ export function Explore() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tastings, dishesVersion]);
 
-  const filtered = useMemo(() => {
-    if (!data) return [];
-    const n = norm(q.trim());
-    return data.list.filter((p) =>
-      (f === "fast_food" || f === "restaurant" || f === "boulangerie" ? p.s === f || (f === "boulangerie" && p.s === "glacier")
-        : f === "pop" ? !!p.pop : p.c === f)
-      && (!n || norm(`${p.n} ${p.v} ${p.q ?? ""} ${p.a ?? ""}`).includes(n)));
-  }, [data, q, f]);
+  const filtered = useMemo(() => (data ? data.list.filter((p) =>
+    f === "all" ? true : f === "fast_food" || f === "restaurant" ? p.s === f : f === "boulangerie" ? p.s === "boulangerie" || p.s === "glacier" : f === "pop" ? !!p.pop : p.c === f) : []), [data, f]);
 
-  const list = useMemo(() => {
-    const arr = [...filtered];
+  const results = useMemo(() => {
+    const n = norm(q.trim());
+    if (!data || n.length < 2) return [];
+    const arr = data.list.filter((p) => norm(`${p.n} ${p.v} ${p.q ?? ""}`).includes(n));
     if (pos) arr.sort((a, b) => distanceKm(pos, a) - distanceKm(pos, b));
-    else arr.sort((a, b) => (b.pop ?? 0) - (a.pop ?? 0) || (a.v === "Lille" ? 0 : 1) - (b.v === "Lille" ? 0 : 1) || a.n.localeCompare(b.n));
-    return arr.slice(0, LIST_MAX);
-  }, [filtered, pos]);
+    return arr.slice(0, 30);
+  }, [data, q, pos]);
 
   const sel: Place | null = (selId && data?.byId.get(selId)) || null;
-  const chipLabel = (x: Filter) => x === "fast_food" ? t.fastFoods : x === "restaurant" ? t.restaurants : x === "boulangerie" ? t.bakeries : x === "pop" ? `★ ${t.popular}` : catLabel(x, t);
+  const chipLabel = (x: Filter) => x === "all" ? t.all : x === "fast_food" ? t.fastFoods : x === "restaurant" ? t.restaurants : x === "boulangerie" ? t.bakeries : x === "pop" ? `★ ${t.popular}` : catLabel(x, t);
 
   return (
-    <div>
-      <div className="relative h-[50dvh] min-h-[320px] overflow-hidden">
-        <PlaceMap places={filtered} selected={sel} onSelect={setSelId} visited={visited} me={pos} />
-        <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-night via-night/70 to-transparent px-4 pb-10 pt-[max(1rem,env(safe-area-inset-top))]">
-          <div className="font-mono text-[11px] tracking-[0.16em] text-leaf-soft">{APP_NAME.toUpperCase()} · {t.prototype}</div>
-          <h1 className="font-display text-3xl font-bold">{t.exploreTitle}</h1>
-          <p className="text-sm text-mute">{data ? fmt(t.exploreSub, { n: data.list.length.toLocaleString("fr-FR") }) : "…"}</p>
+    <div className="relative h-[calc(100dvh-3.75rem-env(safe-area-inset-bottom))] overflow-hidden">
+      <PlaceMap places={filtered} selected={sel} onSelect={setSelId} visited={visited} me={pos} />
+
+      {/* Haut : recherche + mon profil */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <div className="flex items-center gap-2">
+          <button onClick={() => setSearching(true)} className="pointer-events-auto flex min-h-12 flex-1 items-center gap-2 rounded-full border border-line bg-night-2/95 px-4 text-left text-sm text-dim shadow-md backdrop-blur">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+            {t.searchPlaces}
+          </button>
+          <Link href={session ? "/profile" : "/login"} aria-label={t.tabProfile}
+            className="pointer-events-auto flex min-h-12 items-center gap-2 rounded-full border border-line bg-night-2/95 py-1 pl-1 pr-3 shadow-md backdrop-blur">
+            <UserPic photo={profile?.photo_path} avatar={profile?.avatar} size={40} name={profile?.pseudo} />
+            <span className="flex flex-col leading-tight">
+              <span className="text-xs font-bold">🏆 {stats.trophies.length}</span>
+              <span className="text-[11px] text-mute">{stats.dishes.length} {t.cards}</span>
+            </span>
+          </Link>
         </div>
-        <button onClick={() => ask()} className="absolute right-3 top-[max(5.5rem,calc(env(safe-area-inset-top)+4.5rem))] z-10 flex min-h-10 items-center gap-1.5 rounded-full border border-line-2 bg-night-2/95 px-3 text-xs font-semibold shadow">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
-          {geo === "asking" ? "…" : t.nearMe}
-        </button>
-        {sel && (
-          <div className="absolute inset-x-3 bottom-3 z-10">
-            <div className="card-rare flex items-center gap-3 rounded-2xl p-3">
-              <PlaceStamp place={sel} size={48} />
-              <div className="min-w-0 flex-1">
-                <div className="truncate font-display text-lg font-bold">{sel.n}</div>
-                <div className="truncate text-xs text-mute">{catLabel(sel.c, t)} · {placeArea(sel)}{pos ? ` · ${distanceKm(pos, sel).toFixed(1).replace(".", ",")} km` : ""}</div>
-              </div>
-              <Link href={`/resto?id=${encodeURIComponent(sel.id)}`} className="flex min-h-11 items-center rounded-full bg-leaf-soft px-4 text-sm font-semibold text-night">{t.seePlace}</Link>
-            </div>
-          </div>
+        {stats.best && (
+          <Link href={`/plat?id=${encodeURIComponent(stats.best.dish.id)}`} className="pointer-events-auto ml-auto flex max-w-[75%] items-center gap-2 rounded-full bg-ink/85 px-3 py-1.5 text-xs text-night shadow">
+            <span className="shrink-0">{t.myBest}</span>
+            <span className="truncate font-semibold">{stats.best.dish.name}</span>
+            <StarsView value={stats.best.rating} size={11} />
+          </Link>
         )}
-      </div>
-      <div className="flex flex-col gap-3 px-4 pt-4">
-        {(geo === "denied" || geo === "unavailable") && <p className="text-xs text-neon-soft">{t.geoDenied}</p>}
-        <label className="sr-only" htmlFor="place-search">{t.searchPlaces}</label>
-        <input id="place-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.searchPlaces}
-          className="min-h-12 rounded-2xl border border-line-2 bg-panel px-4 text-ink placeholder:text-dim focus:border-leaf focus:outline-none" />
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        <div className="pointer-events-auto -mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none]">
           {QUICK.map((x) => (
             <button key={x} onClick={() => setF(x)} aria-pressed={f === x}
-              className={`min-h-10 shrink-0 rounded-full px-4 text-sm ${f === x
-                ? (x === "pop" ? "bg-gold font-semibold text-ink" : "bg-leaf-soft font-semibold text-night")
-                : (x === "pop" ? "border border-gold text-gold-ink" : "border border-line-2 text-mute")}`}>{chipLabel(x)}</button>
+              className={`min-h-9 shrink-0 rounded-full px-3.5 text-[13px] shadow-sm ${f === x ? "bg-leaf-soft font-semibold text-night" : "bg-night-2/95 text-ink"}`}>{chipLabel(x)}</button>
           ))}
         </div>
-        <span className="text-xs text-mute">{fmt(pos ? t.placesNear : t.placesCount, { n: filtered.length, shown: list.length })}</span>
-        <ul className="flex flex-col gap-2">
-          {list.map((p) => {
-            const known = dishesForPlace(p).length;
-            return (
-              <li key={p.id}>
-                <Link href={`/resto?id=${encodeURIComponent(p.id)}`} className="flex items-center gap-3 rounded-2xl border border-line bg-night-2 p-3 active:bg-panel">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: visited.has(p.id) ? "#f08a3c" : p.pop ? "#c9a24a" : "#e0453a" }} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 truncate font-semibold">{p.n}{p.pop && <span className="text-xs text-gold" aria-label={t.popular}>★</span>}</div>
-                    <div className="truncate text-xs text-mute">{catLabel(p.c, t)} · {placeArea(p)}</div>
-                  </div>
-                  <span className="shrink-0 text-right font-mono text-xs text-mute">
-                    {pos ? `${distanceKm(pos, p).toFixed(1).replace(".", ",")} km` : known ? fmt(t.nDishes, { n: known }) : ""}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="pb-2 pt-4 text-center text-[11px] text-dim">{t.osmCredit}</p>
       </div>
+
+      {/* Autour de moi */}
+      <button onClick={() => ask()} aria-label={t.nearMe}
+        className={`absolute right-3 z-10 grid h-12 w-12 place-items-center rounded-full border border-line bg-night-2 shadow-md ${sel ? "bottom-36" : "bottom-4"}`}>
+        {geo === "asking" ? "…" : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z" /></svg>}
+      </button>
+      {(geo === "denied" || geo === "unavailable") && <p className="absolute inset-x-3 bottom-20 rounded-xl bg-night-2 p-2 text-center text-xs text-neon-soft shadow">{t.geoDenied}</p>}
+
+      {/* Resto sélectionné */}
+      {sel && (
+        <div className="absolute inset-x-3 bottom-3 z-10 flex items-center gap-3 rounded-3xl border border-line bg-night-2 p-3 shadow-xl">
+          <PlaceStamp place={sel} size={52} />
+          <Link href={`/resto?id=${encodeURIComponent(sel.id)}`} className="min-w-0 flex-1">
+            <div className="truncate font-display text-lg font-bold">{sel.n}</div>
+            <div className="truncate text-xs text-mute">{catLabel(sel.c, t)} · {placeArea(sel)}{pos ? ` · ${distanceKm(pos, sel).toFixed(1).replace(".", ",")} km` : ""}</div>
+          </Link>
+          <Link href={`/poster?place=${encodeURIComponent(sel.id)}`} aria-label={t.rateMealHere}
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-leaf-soft text-night">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+          </Link>
+          <button onClick={() => setSelId(null)} aria-label={t.close} className="absolute -top-3 right-3 grid h-8 w-8 place-items-center rounded-full border border-line bg-night-2 text-sm shadow">✕</button>
+        </div>
+      )}
+
+      {/* Recherche plein écran */}
+      {searching && (
+        <div className="absolute inset-0 z-30 flex flex-col bg-night">
+          <div className="flex items-center gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.searchPlaces} aria-label={t.searchPlaces}
+              className="min-h-12 flex-1 rounded-full border border-line-2 bg-panel px-4 text-ink placeholder:text-dim focus:border-leaf focus:outline-none" />
+            <button onClick={() => { setSearching(false); setQ(""); }} className="min-h-12 px-2 text-sm font-semibold text-leaf-soft">{t.cancel}</button>
+          </div>
+          <ul className="flex-1 overflow-y-auto px-3 py-2">
+            {results.map((p) => (
+              <li key={p.id}>
+                <button onClick={() => { setSelId(p.id); setSearching(false); setQ(""); }} className="flex w-full items-center gap-3 border-b border-line py-3 text-left">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: visited.has(p.id) ? "#f08a3c" : p.pop ? "#c9a24a" : "#e0453a" }} />
+                  <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{p.n}</span><span className="block truncate text-xs text-mute">{catLabel(p.c, t)} · {placeArea(p)}</span></span>
+                  {pos && <span className="font-mono text-xs text-mute">{distanceKm(pos, p).toFixed(1).replace(".", ",")} km</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

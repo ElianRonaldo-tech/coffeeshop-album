@@ -16,5 +16,5 @@ export type PlaceReview = DishReview & { ambiance: number | null; service: numbe
 export const photoUrl = (path: string | null) => (path && supabase ? supabase.storage.from("meal-photos").getPublicUrl(path).data.publicUrl : null);
 export type Profile = {
   id: string; pseudo: string; avatar: unknown; bio: string | null; home_city: string | null; country: string | null;
-  album_public: boolean; created_at: string;
+  album_public: boolean; created_at: string; is_private?: boolean; photo_path?: string | null;
 };

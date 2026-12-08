@@ -4,31 +4,34 @@ import { usePathname } from "next/navigation";
 import { useApp } from "./Providers";
 
 const icons = {
-  explore: <><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>,
+  map: <><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" /><path d="M9 4v14M15 6v14" /></>,
+  feed: <><rect x="3.5" y="3.5" width="17" height="17" rx="4" /><path d="M3.5 15l5-4 4 3 3-2 5 4" /><circle cx="15.5" cy="8.5" r="1.5" /></>,
   album: <><rect x="4" y="3" width="11" height="15" rx="2" /><path d="M9 21h9a2 2 0 0 0 2-2V7" /></>,
-  add: <><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></>,
   profile: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>,
 };
 
+/** Barre du bas : uniquement des icônes, le bouton photo au centre. */
 export function TabBar() {
   const { t } = useApp();
   const path = usePathname();
-  const tabs = [
-    { href: "/", label: t.tabExplore, icon: icons.explore, active: path === "/" || path.startsWith("/resto") },
-    { href: "/album", label: t.tabAlbum, icon: icons.album, active: path.startsWith("/album") || path.startsWith("/plat") },
-    { href: "/add", label: t.tabAdd, icon: icons.add, active: path.startsWith("/add") },
-    { href: "/profile", label: t.tabProfile, icon: icons.profile, active: path.startsWith("/profile") || path.startsWith("/login") },
-  ];
+  const tab = (href: string, label: string, icon: React.ReactNode, active: boolean) => (
+    <Link key={href} href={href} aria-label={label} aria-current={active ? "page" : undefined}
+      className={`grid h-12 w-12 place-items-center rounded-2xl transition ${active ? "text-leaf-soft" : "text-dim"}`}>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
+    </Link>
+  );
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-night/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-      <div className="mx-auto flex max-w-xl justify-around px-2 py-2">
-        {tabs.map((tab) => (
-          <Link key={tab.href} href={tab.href}
-            className={`flex min-h-11 min-w-16 flex-col items-center justify-center gap-1 text-[11px] ${tab.active ? "text-leaf-soft" : "text-dim"}`}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{tab.icon}</svg>
-            {tab.label}
-          </Link>
-        ))}
+      <div className="mx-auto flex max-w-xl items-center justify-around px-3 py-1.5">
+        {tab("/", t.tabExplore, icons.map, path === "/" || path.startsWith("/resto"))}
+        {tab("/fil", t.tabFeed, icons.feed, path.startsWith("/fil"))}
+        <Link href="/poster" aria-label={t.tabAdd}
+          className="grid h-12 w-14 place-items-center rounded-2xl bg-leaf-soft text-night shadow-[0_4px_14px_rgba(194,47,37,0.35)] active:scale-95">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+        </Link>
+        {tab("/album", t.tabAlbum, icons.album, path.startsWith("/album") || path.startsWith("/plat"))}
+        {tab("/profile", t.tabProfile, icons.profile, path.startsWith("/profile") || path.startsWith("/u") || path.startsWith("/login"))}
       </div>
     </nav>
   );
