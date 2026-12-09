@@ -7,7 +7,8 @@ import { UserPic } from "@/components/UserPic";
 import { BackLink } from "@/components/BackLink";
 import { supabase, type Profile } from "@/lib/supabase";
 import { loadChat, sendMessage, type ChatMsg } from "@/lib/social";
-import { dishById } from "@/lib/data";
+import { dishById, usePlaces } from "@/lib/data";
+import { DishTile } from "@/components/DishTile";
 
 export function Chat() {
   const pseudo = useSearchParams().get("p") ?? "";
@@ -17,6 +18,7 @@ export function Chat() {
   const [text, setText] = useState("");
   const [error, setError] = useState(false);
   const end = useRef<HTMLDivElement>(null);
+  const places = usePlaces();
 
   useEffect(() => {
     if (!supabase || !session || !pseudo) return;
@@ -58,7 +60,13 @@ export function Chat() {
             <div key={m.id} className="flex flex-col">
               {newDay && <p className="py-2 text-center text-[11px] text-dim">{day(m.created_at)}</p>}
               <div className={`flex max-w-[78%] flex-col gap-0.5 ${m.mine ? "self-end items-end" : "self-start items-start"}`}>
-                {dish && <Link href={`/plat?id=${encodeURIComponent(dish.id)}`} className="rounded-2xl border border-line bg-panel px-3 py-2 text-xs font-semibold">🍽 {dish.name}</Link>}
+                {dish && (
+                  <Link href={`/plat?id=${encodeURIComponent(dish.id)}`} className="flex w-56 items-center gap-2.5 overflow-hidden rounded-2xl bg-night-2 p-2 shadow-sm ring-1 ring-line">
+                    <span className="h-12 w-12 shrink-0 overflow-hidden rounded-xl"><DishTile dish={dish} compact iconOnly /></span>
+                    <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-sm font-semibold">{dish.name}</span>
+                      <span className="block truncate text-xs text-mute">@ {places?.byId.get(dish.placeId)?.n}</span></span>
+                  </Link>
+                )}
                 <p className={`whitespace-pre-line break-words rounded-3xl px-3.5 py-2 text-[15px] leading-snug ${m.mine ? "bg-leaf-soft text-night" : "bg-panel text-ink ring-1 ring-line"}`}>{m.body}</p>
                 {(!msgs[i + 1] || msgs[i + 1].mine !== m.mine) && <span className="px-2 text-[10px] text-dim">{time(m.created_at)}</span>}
               </div>

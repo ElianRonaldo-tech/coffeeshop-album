@@ -57,7 +57,7 @@ export default function RankingPage() {
                   <li key={w.dish_id}>
                     <Link href={`/plat?id=${encodeURIComponent(d!.id)}`} className="flex items-center gap-3 rounded-2xl px-1 py-1.5 active:bg-panel">
                       <span className="w-5 text-center font-display font-bold text-mute">{i + 2}</span>
-                      <span className="h-11 w-11 shrink-0 overflow-hidden rounded-xl"><DishTile dish={d!} compact /></span>
+                      <span className="h-11 w-11 shrink-0 overflow-hidden rounded-xl"><DishTile dish={d!} compact iconOnly /></span>
                       <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{d!.name}</span><span className="block truncate text-xs text-mute">{places?.byId.get(d!.placeId)?.n}</span></span>
                       <StarsView value={Number(w.avg_rating)} size={12} />
                     </Link>

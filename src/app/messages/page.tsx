@@ -31,9 +31,10 @@ export default function MessagesPage() {
             <Link href={`/messages/chat?p=${encodeURIComponent(c.pseudo)}`} className="flex items-center gap-3 px-4 py-2.5 active:bg-panel">
               <UserPic photo={c.photo} avatar={c.avatar} size={52} name={c.pseudo} />
               <div className="min-w-0 flex-1 leading-tight">
-                <p className={`text-sm ${c.unread ? "font-bold" : "font-semibold"}`}>{c.pseudo}</p>
+                <p className="flex items-baseline gap-2"><span className={`min-w-0 flex-1 truncate text-sm ${c.unread ? "font-bold" : "font-semibold"}`}>{c.pseudo}</span>
+                  <span className={`shrink-0 text-xs ${c.unread ? "font-semibold text-leaf-soft" : "text-dim"}`}>{ago(c.last_at, lang)}</span></p>
                 <p className={`truncate text-sm ${c.unread ? "font-semibold text-ink" : "text-mute"}`}>
-                  {c.last_mine ? `${t.you} : ` : ""}{c.last_body}<span className="text-dim"> · {ago(c.last_at, lang)}</span>
+                  {c.last_mine ? `${t.you} : ` : ""}{c.last_body}
                 </p>
               </div>
               {c.unread > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-leaf px-1.5 text-[11px] font-bold text-night">{c.unread}</span>}

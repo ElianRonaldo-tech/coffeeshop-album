@@ -91,17 +91,16 @@ begin
     limit case when mm.user_id = any(real_ids) then 4 + floor(random()*8)::int else floor(random()*4)::int end) c
   where mm.is_demo and c.id <> mm.user_id;
 
-  -- 5. Messages privés : 15 amis t'ont écrit, certains messages pas encore lus
+  -- 5. Messages privés : 15 conversations avec des amis, les plus récentes pas encore lues
   foreach r in array real_ids loop
     for i in 1 .. 15 loop
-      insert into public.messages (sender_id, recipient_id, body, created_at, read_at)
-      select friend_ids[i], r, b, now() - (16 - i) * interval '7 hours' + n * interval '1 minute',
-             case when i <= 10 then now() end
-      from unnest(case i when 1 then array['Yo t''as testé le nouveau tacos à Wazemmes ?','Viens on y va samedi'] when 2 then array['Ton dernier post m''a donné faim 😂'] when 3 then array['Tu me conseilles quoi au Pacha ?','Je veux pas me louper'] when 4 then array['Go burger ce soir ?'] when 5 then array['J''ai suivi ton conseil pour Big Fernand, incroyable','Le Brigitte 🔥'] when 6 then array['T''as vu le classement de la semaine ?'] when 7 then array['Tu peux me faire découvrir un spot dans le Vieux-Lille ?'] when 8 then array['Merci pour la reco, c''était top !'] when 9 then array['On fait un défi kebab ce week-end ?','Le perdant paie'] when 10 then array['Ton profil est trop stylé'] when 11 then array['Tu manges où demain midi ?'] when 12 then array['J''ai ajouté une carte légendaire 😎'] when 13 then array['Grosse dinguerie la friterie que t''as postée'] when 14 then array['Tu connais un bon resto pas cher vers Fives ?'] when 15 then array['Hâte de voir ton prochain repas'] end) with ordinality as t(b, n);
-      if i <= 6 then
-        insert into public.messages (sender_id, recipient_id, body, created_at, read_at)
-        values (r, friend_ids[i], (array['Grave !','Ouais carrément','Je te dis ça ce soir','Haha validé','Merci 🙏','Go !'])[i], now() - (16 - i) * interval '7 hours' + interval '20 minutes', now());
-      end if;
+      insert into public.messages (sender_id, recipient_id, body, dish_id, created_at, read_at)
+      select case when split_part(b, '|', 1) = 'B' then r else friend_ids[i] end,
+             case when split_part(b, '|', 1) = 'B' then friend_ids[i] else r end,
+             split_part(b, '|', 2), nullif(split_part(b, '|', 3), ''),
+             now() - (16 - i) * interval '6 hours' + n * interval '4 minutes',
+             case when i <= 10 or split_part(b, '|', 1) = 'B' then now() end
+      from unnest(case i when 1 then array['A|Yo t''as testé le nouveau tacos à Wazemmes ?','B|Pas encore, il est bien ?','A|Une dinguerie, sauce fromagère maison','A|Viens on y va samedi'] when 2 then array['A|Ton dernier post m''a donné faim 😂','B|Haha il était trop bon','A|C''était où exactement ?','B|Big Fernand, le Brigitte|PL-00001','A|Noté 🔥'] when 3 then array['A|Tu me conseilles quoi au Pacha ?','B|Le Maxi Kebab boeuf, sans hésiter|PL-00045','A|Avec frites ?','B|Évidemment','A|Je veux pas me louper ce soir'] when 4 then array['A|Go burger ce soir ?','B|Grave, 20h ?','A|Parfait, je réserve'] when 5 then array['A|J''ai suivi ton conseil pour Big Fernand, incroyable','A|Le Brigitte 🔥|PL-00001','B|Je t''avais dit 😎'] when 6 then array['A|T''as vu le classement de la semaine ?','B|Je suis 3e 😤','A|Je vais te doubler ce week-end'] when 7 then array['A|Tu peux me faire découvrir un spot dans le Vieux-Lille ?','B|Junk, et prends le cookie mi-cuit|P-0005','A|Ça marche, merci !'] when 8 then array['A|Merci pour la reco, c''était top !'] when 9 then array['A|On fait un défi kebab ce week-end ?','A|Le perdant paie'] when 10 then array['A|Ton profil est trop stylé','A|Tu fais comment pour avoir autant de légendaires ?'] when 11 then array['A|Tu manges où demain midi ?'] when 12 then array['A|J''ai ajouté une carte légendaire 😎','A|Viens voir mon album'] when 13 then array['A|Grosse dinguerie la friterie que t''as postée','A|C''est laquelle ?'] when 14 then array['A|Tu connais un bon resto pas cher vers Fives ?'] when 15 then array['A|Hâte de voir ton prochain repas','A|Poste vite 📸'] end) with ordinality as t(b, n);
     end loop;
   end loop;
 end $$;

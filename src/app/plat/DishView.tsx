@@ -10,6 +10,8 @@ import { StarsView } from "@/components/Stars";
 import { ReviewCard } from "@/components/Review";
 import { supabase, type DishReview } from "@/lib/supabase";
 import { fmt } from "@/lib/i18n";
+import { Sheet } from "@/components/Sheet";
+import { ShareDish } from "@/components/ShareDish";
 
 export function DishView() {
   const { t, session, tastings, dishesVersion } = useApp();
@@ -19,6 +21,7 @@ export function DishView() {
   const place = d ? places?.byId.get(d.placeId) ?? null : null;
   const [reviews, setReviews] = useState<DishReview[]>([]);
   const [stats, setStats] = useState<{ avg_rating: number | null; n: number } | null>(null);
+  const [share, setShare] = useState(false);
   void dishesVersion;
 
   useEffect(() => {
@@ -57,6 +60,13 @@ export function DishView() {
         className="flex min-h-12 items-center justify-center rounded-full bg-leaf-soft px-5 text-center font-semibold text-night shadow-[0_0_20px_rgba(224,69,58,0.3)]">
         {mine ? fmt(t.ateAgain, { n: mine.times }) : t.iAteThis}
       </Link>
+      {session && (
+        <button onClick={() => setShare(true)} className="-mt-2 flex min-h-12 items-center justify-center gap-2 rounded-full bg-panel px-5 font-semibold ring-1 ring-line-2 active:scale-[.98]">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7 2.5 2.5 7z" /><path d="M10 13l5-5" strokeLinecap="round" /></svg>
+          {t.recommendToFriend}
+        </button>
+      )}
+      {share && <Sheet title={t.recommendToFriend} onClose={() => setShare(false)}><ShareDish dish={d} onDone={() => setShare(false)} /></Sheet>}
 
       <dl className="flex flex-col gap-2 rounded-2xl border border-line bg-night-2 p-4 text-sm">
         {rows.filter(([, v]) => v).map(([k, v]) => (

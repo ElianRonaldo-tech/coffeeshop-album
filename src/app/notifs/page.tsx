@@ -51,7 +51,7 @@ export default function NotifsPage() {
           <Link href={`/u?p=${encodeURIComponent(n.pseudo)}`} className="font-semibold">{n.pseudo}</Link> {text(n)} <span className="text-dim">{ago(n.created_at, lang)}</span>
         </p>
         {n.meal_id ? (
-          <span className="h-11 w-11 shrink-0 overflow-hidden rounded-lg">{photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : <DishTile dish={d} compact />}</span>
+          <span className="h-11 w-11 shrink-0 overflow-hidden rounded-lg">{photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : <DishTile dish={d} compact iconOnly />}</span>
         ) : n.kind === "request" ? (
           <Link href="/profile" className="min-h-9 rounded-lg bg-leaf-soft px-3 py-2 text-xs font-semibold text-night">{t.see}</Link>
         ) : (
