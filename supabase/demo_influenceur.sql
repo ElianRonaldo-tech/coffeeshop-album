@@ -51,7 +51,7 @@ begin
 
   -- 2. Abonnements : tous les comptes fictifs te suivent, tu suis les 40 amis, les amis se suivent un peu entre eux
   foreach r in array real_ids loop
-    insert into public.follows (follower_id, followee_id) select d, r from unnest(demo_ids) d on conflict do nothing;
+    insert into public.follows (follower_id, followee_id, created_at) select d, r, now() - power(random(), 2) * interval '120 days' from unnest(demo_ids) d on conflict do nothing;
     insert into public.follows (follower_id, followee_id) select r, f2 from unnest(friend_ids) f2 on conflict do nothing;
   end loop;
   insert into public.follows (follower_id, followee_id)
@@ -72,20 +72,20 @@ begin
         case when random() < 0.6 then round((3 + random()*2) * 2) / 2 end,
         case when random() < 0.6 then round((2.5 + random()*2.5) * 2) / 2 end,
         case when random() < 0.85 then txt end, random() < 0.7, floor(random()*120)::int,
-        now() - random() * interval '30 days', now(), true)
+        now() - power(random(), 1.8) * interval '30 days', now(), true)
       returning id into m;
       insert into public.meal_items (meal_id, user_id, dish_id, rating) values (m, f, opts[o][2], rating);
     end loop;
   end loop;
 
   -- 4. Miams et commentaires
-  insert into public.meal_likes (meal_id, user_id)
-  select mm.id, d.id from public.meals mm
+  insert into public.meal_likes (meal_id, user_id, created_at)
+  select mm.id, d.id, mm.eaten_at + power(random(), 3) * least(interval '2 days', now() - mm.eaten_at) from public.meals mm
   cross join lateral (select x as id from unnest(demo_ids) x order by random()
     limit case when mm.user_id = any(real_ids) then 150 + floor(random()*350)::int else floor(random()*45)::int end) d
   where mm.is_demo and d.id <> mm.user_id on conflict do nothing;
   insert into public.meal_comments (meal_id, user_id, body, created_at)
-  select mm.id, c.id, cl[1 + floor(random()*array_length(cl,1))::int], mm.eaten_at + random() * interval '1 day'
+  select mm.id, c.id, cl[1 + floor(random()*array_length(cl,1))::int], mm.eaten_at + random() * least(interval '1 day', now() - mm.eaten_at)
   from public.meals mm
   cross join lateral (select x as id from unnest(friend_ids) x order by random()
     limit case when mm.user_id = any(real_ids) then 4 + floor(random()*8)::int else floor(random()*4)::int end) c
