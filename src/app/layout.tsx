@@ -13,7 +13,8 @@ export const metadata: Metadata = {
   title: APP_NAME,
   description: "Note le plat exact que tu as aimé, collectionne-le et recommande-le à tes amis.",
   robots: { index: false, follow: false },
-  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon-192.png", sizes: "192x192" }], apple: "/apple-touch-icon.png" },
 };
 export const viewport: Viewport = { themeColor: "#fbf3e6", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
