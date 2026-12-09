@@ -12,7 +12,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (path.startsWith("/messages/chat")) return <main className="mx-auto max-w-xl">{children}</main>;
   return (
     <>
-      <main className={path === "/" ? "mx-auto max-w-xl" : "mx-auto min-h-dvh max-w-xl pb-24"}>{children}</main>
+      <main key={path} className={path === "/" ? "page-in mx-auto max-w-xl" : "page-in mx-auto min-h-dvh max-w-xl pb-24"}>{children}</main>
       <TabBar />
       <InstallHint />
       <Splash />

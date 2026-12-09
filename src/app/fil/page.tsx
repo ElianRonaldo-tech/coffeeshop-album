@@ -2,13 +2,15 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useApp } from "@/components/Providers";
-import { PostCard } from "@/components/PostCard";
+import { PostCard, MiamIcon } from "@/components/PostCard";
 import { Sheet } from "@/components/Sheet";
 import { Comments } from "@/components/Comments";
 import { PeopleSearch } from "@/components/PeopleSearch";
 import { loadFeed, notificationsUnread, unreadCount, type FeedItem } from "@/lib/social";
 import { HeartIcon } from "@/lib/favorites";
 import { APP_NAME } from "@/config/brand";
+import { PostSkeleton } from "@/components/Skeleton";
+import { usePullToRefresh } from "@/components/usePullToRefresh";
 
 export default function FeedPage() {
   const { t, session, authReady } = useApp();
@@ -19,12 +21,14 @@ export default function FeedPage() {
   const [unread, setUnread] = useState(0);
   const [notifs, setNotifs] = useState(0);
 
+  const [tick, setTick] = useState(0);
+  const pull = usePullToRefresh(() => setTick((n) => n + 1));
   useEffect(() => {
     if (!session) return;
     loadFeed().then((p) => { setPosts(p); setMore(p.length === 20); });
     unreadCount().then(setUnread);
     notificationsUnread().then(setNotifs);
-  }, [session]);
+  }, [session, tick]);
 
   async function next() {
     if (!posts?.length) return;
@@ -53,13 +57,14 @@ export default function FeedPage() {
           </Link>
         </div>
       </header>
+      {pull > 0 && <div className="flex justify-center overflow-hidden text-leaf-soft" style={{ height: pull }} aria-hidden="true"><span className={`mt-auto mb-2 inline-block ${pull >= 70 ? "animate-spin" : ""}`} style={{ transform: `rotate(${pull * 4}deg)` }}><MiamIcon on={pull >= 70} size={26} /></span></div>}
       {!session && authReady && (
         <div className="flex flex-col items-center gap-4 px-6 py-16 text-center">
           <p className="text-mute">{t.feedLogin}</p>
           <Link href="/login?next=/fil" className="rounded-full bg-leaf-soft px-6 py-3 font-semibold text-night">{t.signup}</Link>
         </div>
       )}
-      {session && posts === null && <p className="py-16 text-center text-mute">…</p>}
+      {session && posts === null && <><PostSkeleton /><PostSkeleton /></>}
       {session && posts?.length === 0 && (
         <div className="flex flex-col items-center gap-4 px-6 py-14 text-center">
           <p className="font-display text-xl font-bold">{t.feedEmptyTitle}</p>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useApp } from "@/components/Providers";
 import { UserPic } from "@/components/UserPic";
 import { BackLink } from "@/components/BackLink";
+import { RowSkeleton } from "@/components/Skeleton";
 import { ago, loadConversations, type Conversation } from "@/lib/social";
 
 export default function MessagesPage() {
@@ -23,7 +24,7 @@ export default function MessagesPage() {
           <Link href="/login?next=/messages" className="rounded-full bg-leaf-soft px-6 py-3 font-semibold text-night">{t.signup}</Link>
         </div>
       )}
-      {session && list === null && <p className="py-16 text-center text-mute">…</p>}
+      {session && list === null && <RowSkeleton />}
       {list?.length === 0 && <p className="px-8 py-16 text-center text-sm text-mute">{t.noConversations}</p>}
       <ul>
         {list?.map((c) => (

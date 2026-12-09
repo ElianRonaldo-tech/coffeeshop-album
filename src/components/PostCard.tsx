@@ -36,6 +36,7 @@ export function PostCard({ post, onComments }: { post: FeedItem; onComments: (p:
     const on = force ?? !liked;
     if (on === liked) return;
     setLiked(on); setLikes((n) => n + (on ? 1 : -1));
+    if (on) navigator.vibrate?.(12);
     await setLike(post.id, on, session.user.id);
   }
   function tap() {

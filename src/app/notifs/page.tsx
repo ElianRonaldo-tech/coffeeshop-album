@@ -6,6 +6,7 @@ import { useApp } from "@/components/Providers";
 import { UserPic } from "@/components/UserPic";
 import { BackLink } from "@/components/BackLink";
 import { DishTile } from "@/components/DishTile";
+import { RowSkeleton } from "@/components/Skeleton";
 import { MiamIcon } from "@/components/PostCard";
 import { ago, loadNotifications, markNotificationsSeen, type Notif } from "@/lib/social";
 import { photoUrl } from "@/lib/supabase";
@@ -69,7 +70,7 @@ export default function NotifsPage() {
         <span className="w-16" aria-hidden="true" />
       </header>
       {!session && authReady && <Link href="/login?next=/notifs" className="m-6 rounded-2xl bg-panel p-4 text-center text-sm text-leaf-soft">{t.signup}</Link>}
-      {session && rows === null && <p className="py-16 text-center text-mute">…</p>}
+      {session && rows === null && <RowSkeleton n={8} />}
       {rows?.length === 0 && <p className="px-8 py-16 text-center text-sm text-mute">{t.noActivity}</p>}
       {recent.length > 0 && <><h2 className="px-4 pt-3 text-sm font-bold">{t.newest}</h2><ul>{recent.map(item)}</ul></>}
       {older.length > 0 && <><h2 className="px-4 pt-3 text-sm font-bold">{t.earlier}</h2><ul>{older.map(item)}</ul></>}
