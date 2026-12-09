@@ -20,6 +20,28 @@ const CHAIN_SITES: Record<string, string> = {
   "Mezzo di Pasta": "https://www.mezzodipasta.fr", "La Pataterie": "https://www.lapataterie.com", "Le Paradis du Fruit": "https://www.leparadisdufruit.fr",
   "Pizza Paï": "https://www.pizzapai.fr", "Campanile": "https://www.campanile.com", "Banette": "https://www.banette.fr", "Basilic & Co": "https://www.basilic-and-co.com",
 };
+// Article Wikipédia (fr) de chaque enseigne : on y retrouve le logo officiel (propriété P154 de Wikidata).
+const CHAIN_WIKI: Record<string, string> = {
+  "McDonald's": "McDonald's", "Burger King": "Burger King", "KFC": "KFC", "Subway": "Subway (restaurant)", "Domino's": "Domino's Pizza",
+  "Quick": "Quick (restaurant)", "Paul": "Paul (entreprise)", "O'Tacos": "O'Tacos", "Pizza Hut": "Pizza Hut", "Five Guys": "Five Guys",
+  "Popeyes": "Popeyes", "Flunch": "Flunch", "Hippopotamus": "Hippopotamus (restaurant)", "Buffalo Grill": "Buffalo Grill", "Sushi Shop": "Sushi Shop",
+  "Marie Blachère": "Marie Blachère", "La Mie Câline": "La Mie Câline", "Memphis": "Memphis Coffee", "3 Brasseurs": "Les 3 Brasseurs",
+  "Au Bureau": "Au Bureau", "Big Fernand": "Big Fernand", "Campanile": "Campanile (hôtellerie)", "Pokawa": "Pokawa", "Bioburger": "Bioburger",
+  "Chicken Street": "Chicken Street", "Ange": "Boulangerie Ange", "Banette": "Banette", "La Pataterie": "La Pataterie", "Pizza Paï": "Pizza Paï",
+  "Le Paradis du Fruit": "Le Paradis du Fruit", "Mezzo di Pasta": "Mezzo di Pasta", "Starbucks": "Starbucks", "Brioche Dorée": "Brioche Dorée",
+};
+async function wikiFile(chain: string, prop: "P154" | "P18") {
+  const title = CHAIN_WIKI[chain]; if (!title) return null;
+  try {
+    const h = { "user-agent": "MiamClubDemo/0.1 (prototype; logo lookup)" };
+    const a = await fetch(`https://fr.wikipedia.org/w/api.php?action=query&prop=pageprops&redirects=1&format=json&titles=${encodeURIComponent(title)}`, { headers: h, signal: AbortSignal.timeout(4000) }).then((r) => r.json());
+    const page = Object.values(a?.query?.pages ?? {})[0] as { pageprops?: { wikibase_item?: string } } | undefined;
+    const qid = page?.pageprops?.wikibase_item; if (!qid) return null;
+    const b = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetclaims&property=${prop}&format=json&entity=${qid}`, { headers: h, signal: AbortSignal.timeout(4000) }).then((r) => r.json());
+    const file = b?.claims?.[prop]?.[0]?.mainsnak?.datavalue?.value as string | undefined;
+    return file ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file.replace(/ /g, "_"))}?width=${prop === "P154" ? 256 : 900}` : null;
+  } catch { return null; }
+}
 const CHAIN_DOMAINS = Object.fromEntries(Object.entries(CHAIN_SITES).map(([k, v]) => [k, new URL(v).hostname.replace(/^www\./, "")]));
 
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
@@ -59,10 +81,12 @@ async function resolve(p: P, kind: "photo" | "logo") {
   const own = p.w ? (p.w.startsWith("http") ? p.w : `https://${p.w}`) : null;
   const chain = p.ch ? CHAIN_SITES[p.ch] : undefined;
   const site = kind === "logo" ? chain ?? own : own ?? chain ?? null;
+  if (kind === "logo" && p.ch) { const w = await wikiFile(p.ch, "P154"); if (w) return { url: w, source: "https://commons.wikimedia.org" }; }
   const doc = site ? await page(site) : null;
   let url = doc ? (kind === "photo" ? ogImage(doc.html, doc.base) : bestIcon(doc.html, doc.base)) : null;
   let source: string | null = url && doc ? doc.base : null;
   if (!url && kind === "logo" && p.ch && CHAIN_DOMAINS[p.ch]) { url = `https://www.google.com/s2/favicons?domain=${CHAIN_DOMAINS[p.ch]}&sz=128`; source = chain ?? null; }
+  if (!url && kind === "photo" && p.ch) { url = await wikiFile(p.ch, "P18"); source = url ? "https://commons.wikimedia.org" : null; }
   if (!url && kind === "photo") { url = illustrationFor(p.c, p.id); source = null; }
   return { url, source };
 }
