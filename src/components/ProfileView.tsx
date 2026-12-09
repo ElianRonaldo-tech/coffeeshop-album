@@ -146,9 +146,9 @@ export function ProfileView({ pseudo }: { pseudo: string }) {
           {trophies.length > 0 && (
             <div className="flex gap-1.5 overflow-x-auto px-4">
               {trophies.map((tr) => (
-                <span key={tr.id} className="flex shrink-0 items-center gap-1 rounded-full bg-panel px-3 py-1.5 text-xs ring-1 ring-line">
+                <Link href="/classement" key={tr.id} className="flex shrink-0 items-center gap-1 rounded-full bg-panel px-3 py-1.5 text-xs ring-1 ring-line">
                   <span aria-hidden="true">{tr.icon}</span>{t[`tr_${tr.id}` as "tr_first"]}
-                </span>
+                </Link>
               ))}
             </div>
           )}

@@ -6,6 +6,7 @@ import { useApp } from "./Providers";
 import { UserPic } from "./UserPic";
 import { StarsView } from "./Stars";
 import { DishTile } from "./DishTile";
+import { PlaceLogo } from "./PlaceMedia";
 import { photoUrl } from "@/lib/supabase";
 import { ago, setLike, type FeedItem } from "@/lib/social";
 import { dishById, usePlaces } from "@/lib/data";
@@ -51,7 +52,7 @@ export function PostCard({ post, onComments }: { post: FeedItem; onComments: (p:
         <Link href={`/u?p=${encodeURIComponent(post.pseudo)}`}><UserPic photo={post.photo} avatar={post.avatar} size={36} name={post.pseudo} /></Link>
         <div className="min-w-0 flex-1 leading-tight">
           <Link href={`/u?p=${encodeURIComponent(post.pseudo)}`} className="text-sm font-semibold">{post.pseudo}</Link>
-          {place && <Link href={`/resto?id=${encodeURIComponent(place.id)}`} className="block truncate text-xs text-mute">{place.n}{post.verified ? " · ✓" : ""}</Link>}
+          {place && <Link href={`/resto?id=${encodeURIComponent(place.id)}`} className="flex items-center gap-1 truncate text-xs text-mute">{place.ch && <PlaceLogo place={place} size={16} />}<span className="truncate">{place.n}</span>{post.verified && <span className="shrink-0 text-leaf-soft" title={t.verifiedVisit}>✓</span>}</Link>}
         </div>
         <span className="text-xs text-dim">{ago(post.eaten_at, lang)}</span>
       </header>
