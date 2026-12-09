@@ -8,9 +8,9 @@ import { ReviewCard } from "@/components/Review";
 import { StarsView } from "@/components/Stars";
 import { fmt } from "@/lib/i18n";
 import { useApp } from "@/components/Providers";
+import { PlacePhoto, PlaceLogo, usePlaceMedia } from "@/components/PlaceMedia";
 import { useFriendsFavorites, useMyFavorites, HeartIcon } from "@/lib/favorites";
 import { MiniCard, catLabel } from "@/components/GameCard";
-import { PlaceStamp } from "@/components/Art";
 import { BackLink } from "@/components/BackLink";
 
 export function RestoView() {
@@ -31,6 +31,7 @@ export function RestoView() {
   const uid = session?.user.id;
   const friendFav = useFriendsFavorites(uid)?.get(id);
   const { favs, toggle: toggleFav } = useMyFavorites(uid);
+  const media = usePlaceMedia(id);
 
   if (!data) return <div className="p-8 text-mute">…</div>;
   if (!place) return <div className="flex flex-col gap-4 px-4 pt-6"><BackLink /><p className="text-mute">{t.placeNotFound}</p></div>;
@@ -45,24 +46,32 @@ export function RestoView() {
   const badges = [place.pop && `★ ${t.popular}`, place.ch && t.chain, place.halal && t.halal, place.veg && t.veggie].filter(Boolean) as string[];
 
   return (
-    <div className="flex flex-col gap-5 px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-      <BackLink />
-      <header className="flex items-start gap-4">
-        <PlaceStamp place={place} size={76} />
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display text-3xl font-bold leading-tight">{place.n}</h1>
-          <p className="text-sm text-mute">{catLabel(place.c, t)} · {placeArea(place)}</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {badges.map((b) => <span key={b} className={`rounded-full px-2.5 py-1 text-[11px] ${b.startsWith("★") ? "bg-gold font-semibold text-ink" : "border border-line-2 text-mute"}`}>{b}</span>)}
-          </div>
-          {friendFav && <p className="mt-2 text-sm font-semibold text-leaf-soft">❤ {fmt(t.lovedBy, { names: friendFav.pseudos.join(", ") })}{friendFav.friends > friendFav.pseudos.length ? fmt(t.andMore, { n: friendFav.friends - friendFav.pseudos.length }) : ""}</p>}
-        </div>
+    <div className="flex flex-col gap-5 px-4">
+      {/* Couverture : photo du resto, logo de l'enseigne */}
+      <div className="relative -mx-4 h-64 overflow-hidden bg-panel">
+        {media && <PlacePhoto place={place} src={media.photo} className="h-full w-full" />}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/30" />
+        <div className="absolute left-2 top-[max(0.5rem,env(safe-area-inset-top))] rounded-full bg-night/90 px-2 shadow"><BackLink /></div>
         {session && (
           <button onClick={() => toggleFav(place.id)} aria-pressed={favs.has(place.id)} aria-label={favs.has(place.id) ? t.removeFavorite : t.addFavorite}
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-panel ring-1 ring-line active:scale-90">
+            className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] grid h-11 w-11 place-items-center rounded-full bg-night/90 shadow active:scale-90">
             <HeartIcon on={favs.has(place.id)} size={24} />
           </button>
         )}
+        <div className="absolute inset-x-4 bottom-3 flex items-end gap-3 text-white">
+          {media && <PlaceLogo place={place} size={58} src={media.logo} />}
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-3xl font-bold leading-tight drop-shadow">{place.n}</h1>
+            <p className="text-sm text-white/85">{catLabel(place.c, t)} · {placeArea(place)}</p>
+          </div>
+        </div>
+        {media && <span className="absolute bottom-1 right-2 text-[9px] text-white/60">{media.photoSource ? `${t.photoFrom} ${new URL(media.photoSource).hostname.replace(/^www\./, "")}` : t.photoIllustration}</span>}
+      </div>
+      <header className="-mt-2 flex flex-col gap-2">
+          <div className="flex flex-wrap gap-1.5">
+            {badges.map((b) => <span key={b} className={`rounded-full px-2.5 py-1 text-[11px] ${b.startsWith("★") ? "bg-gold font-semibold text-ink" : "border border-line-2 text-mute"}`}>{b}</span>)}
+          </div>
+          {friendFav && <p className="text-sm font-semibold text-leaf-soft">❤ {fmt(t.lovedBy, { names: friendFav.pseudos.join(", ") })}{friendFav.friends > friendFav.pseudos.length ? fmt(t.andMore, { n: friendFav.friends - friendFav.pseudos.length }) : ""}</p>}
       </header>
 
       {place.chk && <p className="rounded-2xl border border-dashed border-neon/50 p-3 text-sm text-neon-soft">{t.placeCheck}</p>}

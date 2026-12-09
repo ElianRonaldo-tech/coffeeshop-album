@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { usePlaces, dishById, distanceKm, placeArea, type Place, type PlaceCat } from "@/lib/data";
 import { useMyPosition } from "@/lib/geo";
 import { useApp } from "@/components/Providers";
-import { PlaceStamp } from "@/components/Art";
+import { PlacePhoto, PlaceLogo } from "@/components/PlaceMedia";
 import { catLabel } from "@/components/GameCard";
 import { UserPic } from "@/components/UserPic";
 import { StarsView } from "@/components/Stars";
@@ -110,8 +110,11 @@ export function Explore() {
 
       {/* Resto sélectionné */}
       {sel && (
-        <div className="absolute inset-x-3 bottom-3 z-10 flex items-center gap-3 rounded-3xl border border-line bg-night-2 p-3 shadow-xl">
-          <PlaceStamp place={sel} size={52} />
+        <div className="absolute inset-x-3 bottom-3 z-10 flex items-center gap-3 rounded-3xl border border-line bg-night-2 p-2.5 shadow-xl">
+          <Link href={`/resto?id=${encodeURIComponent(sel.id)}`} className="relative h-16 w-16 shrink-0">
+            <PlacePhoto key={sel.id} place={sel} w={240} className="h-16 w-16 rounded-2xl" />
+            <span className="absolute -bottom-1.5 -right-1.5"><PlaceLogo key={sel.id} place={sel} size={26} /></span>
+          </Link>
           <Link href={`/resto?id=${encodeURIComponent(sel.id)}`} className="min-w-0 flex-1">
             <div className="truncate font-display text-lg font-bold">{sel.n}</div>
             <div className="truncate text-xs text-mute">{catLabel(sel.c, t)} · {placeArea(sel)}{pos ? ` · ${distanceKm(pos, sel).toFixed(1).replace(".", ",")} km` : ""}</div>
@@ -143,7 +146,7 @@ export function Explore() {
             {results.map((p) => (
               <li key={p.id}>
                 <button onClick={() => { setSelId(p.id); setSearching(false); setQ(""); }} className="flex w-full items-center gap-3 border-b border-line py-3 text-left">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: visited.has(p.id) ? "#f08a3c" : p.pop ? "#c9a24a" : "#e0453a" }} />
+                  <PlaceLogo place={p} size={40} />
                   <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{p.n}</span><span className="block truncate text-xs text-mute">{catLabel(p.c, t)} · {placeArea(p)}</span></span>
                   {pos && <span className="font-mono text-xs text-mute">{distanceKm(pos, p).toFixed(1).replace(".", ",")} km</span>}
                 </button>
