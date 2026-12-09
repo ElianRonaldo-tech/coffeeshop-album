@@ -79,3 +79,32 @@ export async function uploadProfilePhoto(uid: string, file: File, save = true) {
   if (save) await supabase.from("profiles").update({ photo_path: path, updated_at: new Date().toISOString() }).eq("id", uid);
   return path;
 }
+
+// ---- Classement, plats de la semaine, notifications ----
+export type LeaderRow = { user_id: string; pseudo: string; avatar: unknown; photo: string | null; meals: number; dishes: number; places: number; me: boolean };
+export type WeekDish = { dish_id: string; avg_rating: number; ratings: number };
+export type Notif = { kind: "like" | "comment" | "follow" | "request"; pseudo: string; avatar: unknown; photo: string | null; meal_id: string | null; meal_photo: string | null; dish_id: string | null; body: string | null; created_at: string };
+
+export async function loadLeaderboard(days: number) {
+  if (!supabase) return [];
+  const { data } = await supabase.rpc("friends_leaderboard", { p_days: days });
+  return (data as LeaderRow[]) ?? [];
+}
+export async function loadDishesOfWeek() {
+  if (!supabase) return [];
+  const { data } = await supabase.rpc("dishes_of_week");
+  return (data as WeekDish[]) ?? [];
+}
+export async function loadNotifications() {
+  if (!supabase) return [];
+  const { data } = await supabase.rpc("notifications");
+  return (data as Notif[]) ?? [];
+}
+export async function notificationsUnread() {
+  if (!supabase) return 0;
+  const { data } = await supabase.rpc("notifications_unread");
+  return typeof data === "number" ? data : 0;
+}
+export async function markNotificationsSeen() {
+  if (supabase) await supabase.rpc("notifications_seen");
+}
